@@ -327,3 +327,10 @@
 .contact-visitor .paper,.visitor-paper { fill:var(--paper); }
 .contact-visitor .brush { fill:currentColor; stroke:none; }
 .contact-visitor .fine,.visitor-fine { stroke-width:.52; }
+
+.contact-visitor-layer { display:contents; }
+.contact-visitor-sparks {
+  position:absolute; top:calc(50% - 27px); left:0; width:46px; height:48px;
+  opacity:0; pointer-events:none; overflow:visible;
+  color:var(--type); transform-origin:45% 55%;
+}

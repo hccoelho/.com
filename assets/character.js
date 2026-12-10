@@ -252,6 +252,7 @@
       }
     }
     let contactPose=null;
+    const contactSparks=$("contact-header-sparks");
     header.addEventListener("contact:pose",event=>{
       const {phase,progress=0}=event.detail;
       if(phase==="reset"){
@@ -259,6 +260,7 @@
         contactPose=null;
         delete header.dataset.contactPose;
         boy.style.removeProperty("opacity");
+        contactSparks?.setAttribute("opacity","0");
         pending=null;
         settle(true);
         return;
@@ -297,6 +299,13 @@
       drawing(state);eyes(profile);paint();
       facing.setAttribute("transform","scale("+n(Math.abs(tilt)<.05?(tilt<0?-.05:.05):tilt)+" 1)");
       boy.style.opacity=n(alpha);
+      if(contactSparks){
+        const spinning=phase==="spin-out"||phase==="spin-in";
+        const pulse=spinning?Math.pow(Math.sin(Math.PI*cap((p-.15)/.74)),1.6):0;
+        const drift=spinning?.91+.17*eased:1;
+        contactSparks.setAttribute("opacity",n(.84*pulse));
+        contactSparks.setAttribute("transform","translate("+n(x)+" 60) translate(0 -24) scale("+n(drift)+") translate(0 24)");
+      }
     });
     function tick(now) {
       const dt=last?Math.min(35,now-last):16;
@@ -461,7 +470,7 @@
     }
     function pause() {
       cancelAnimationFrame(raf);clearTimeout(idle);clearTimeout(inspect);clearTimeout(relax);
-      if(contactPose){contactPose=null;delete header.dataset.contactPose;boy.style.removeProperty("opacity");}
+      if(contactPose){contactPose=null;delete header.dataset.contactPose;boy.style.removeProperty("opacity");contactSparks?.setAttribute("opacity","0");}
       action=null;coming=null;pending=null;pointer=null;pointerPage=null;cue=null;cueServed=false;noticedAt=0;interest=0;acknowledge=0;glance=1;present=false;last=0;
       lane.classList.toggle("paused",document.hidden||motion.matches);
       settle();

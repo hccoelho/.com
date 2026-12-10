@@ -154,9 +154,11 @@
     if(visit!==active||!open) return;
     const header=document.querySelector('.bench-head');
     const boy=document.getElementById('boy');
-    const sprite=visitorTemplate.content.firstElementChild.cloneNode(true);
-    active.sprite=sprite; active.header=header;
-    thanks.prepend(sprite);
+    const layer=visitorTemplate.content.firstElementChild.cloneNode(true);
+    const sprite=layer.querySelector('.contact-visitor');
+    const sparks=layer.querySelector('.contact-visitor-sparks');
+    active.sprite=layer; active.header=header;
+    thanks.prepend(layer);
     const arm=sprite.querySelector('.visitor-arm');
     const marks=sprite.querySelector('.visitor-fine');
     const pose=(phase,progress=0)=>header?.dispatchEvent(new CustomEvent('contact:pose',{detail:{phase,progress}}));
@@ -183,12 +185,15 @@
       else if(t<total) pose('sit',(t-settle)/rise);
       else {closeAfterThanks(active);return;}
 
-      let turn=0, alpha=0, lift=0, thumb=0;
+      let turn=0, alpha=0, lift=0, thumb=0, glitter=0, drift=1;
+      const flash=p=>.88*Math.pow(Math.sin(Math.PI*clamp((p-.08)/.79)),1.55);
       if(t>=arrival&&t<greeting){
         const p=(t-arrival)/appear;
         turn=-360+360*smooth(p);
         alpha=smooth(p/.55);
         lift=-2.5*Math.sin(Math.PI*p);
+        glitter=flash(p);
+        drift=.9+.19*smooth(p);
       } else if(t>=greeting&&t<goodbye) {
         alpha=1;
         thumb=smooth((t-greeting)/420);
@@ -199,9 +204,13 @@
         alpha=1-smooth((p-.28)/.72);
         thumb=1-smooth(p/.6);
         lift=-2.5*Math.sin(Math.PI*p);
+        glitter=flash(p);
+        drift=.9+.19*smooth(p);
       }
       if(t>=greeting) thanks.removeAttribute('data-visitor-pending');
       sprite.style.opacity=String(alpha);
+      sparks.style.opacity=String(glitter);
+      sparks.style.transform=`scale(${drift})`;
       sprite.style.transform=`translateY(${lift}px) perspective(108px) rotateY(${turn}deg)`;
       arm?.setAttribute('transform',`rotate(${48*(1-thumb)} 0 -19)`);
       marks?.setAttribute('opacity',String(smooth((thumb-.55)/.45)));
