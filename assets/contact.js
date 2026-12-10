@@ -1,0 +1,146 @@
+(() => {
+  const toggle = document.querySelector('.bench-say-hi');
+  const panel = document.getElementById('contact-panel');
+  const form = document.getElementById('contact-form');
+  const message = document.getElementById('contact-message');
+  const count = document.getElementById('contact-count');
+  const status = document.getElementById('contact-status');
+  if (!toggle || !panel || !form || !message || !count || !status) return;
+  const wrapper = toggle.closest('.contact-float');
+  const close = panel.querySelector('.contact-close');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const outline = panel.querySelector('.contact-panel-outline');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  let open = false, motion = null, submitted = false;
+
+  // Both resting outlines and the moving surface use this one right-tailed contour.
+  function bubble(w, h, r, tail) {
+    const x = w - 2, y = h - tail - 2, t = x - 15;
+    const xy = (a, b) => `${a.toFixed(2)} ${b.toFixed(2)}`;
+    return `M${xy(r+3,2.5)} C${xy(8,2)} ${xy(2,8)} ${xy(2.5,r+3)}
+      L${xy(2.5,y-r+1)} Q${xy(2,y)} ${xy(r+2,y)}
+      C${xy(w*.42,y+.35)} ${xy(t-32,y-.1)} ${xy(t-13,y)}
+      Q${xy(t-5,h-2.5)} ${xy(t+4,h-2)}
+      Q${xy(t,y+2)} ${xy(t+1,y-.9)}
+      Q${xy(x,y-2.5)} ${xy(x-0.2,y-r+1)}
+      L${xy(x-0.25,r+2)} Q${xy(x-0.3,2.1)} ${xy(x-r,2.2)}
+      Q${xy(w*.55,1.5)} ${xy(r+3,2.5)} Z`;
+  }
+  function draw(svg,w,h,r,tail) {
+    if (w < 1 || h < 1) return;
+    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    svg.firstElementChild.setAttribute('d',bubble(w,h,r,tail));
+  }
+  function panelOutline() {
+    const p=panel.getBoundingClientRect();
+    if(p.width && p.height) draw(outline,p.width,p.height,19,12);
+  }
+  const mix=(a,b,t)=>a+(b-a)*t;
+  function shape(el,r,tail) {
+    const b=el.getBoundingClientRect();
+    return [b.left,b.top,b.width,b.height,r,tail];
+  }
+  function finish() {
+    if(!motion) return;
+    const active=motion;
+    motion=null;
+    cancelAnimationFrame(active.frame);
+    active.svg.remove();
+    panel.removeAttribute('data-morphing');
+    panel.hidden=!open;
+    if(!open) toggle.style.removeProperty('visibility');
+    if(active.focus) (open ? close : toggle).focus({preventScroll:true});
+  }
+  function setOpen(next,focus=false) {
+    if(next===open) return;
+    const from=motion?.current ?? (open ? shape(panel,19,12) : shape(toggle,17,8));
+    if(motion) { motion.focus=false; finish(); }
+    open=next;
+    toggle.setAttribute('aria-expanded',String(open));
+    if(open) { panel.hidden=false; panelOutline(); }
+    const to=open ? shape(panel,19,12) : shape(toggle,17,8);
+    if(reduced.matches||!from[2]||!to[2]) {
+      panel.hidden=!open;
+      if(focus) (open ? close : toggle).focus({preventScroll:true});
+      return;
+    }
+    const svg=document.createElementNS(svgNS,'svg');
+    svg.setAttribute('class','contact-surface contact-morph-surface');
+    svg.setAttribute('aria-hidden','true');
+    svg.append(document.createElementNS(svgNS,'path'));
+    wrapper.append(svg);
+    panel.setAttribute('data-morphing','');
+    toggle.style.visibility='hidden';
+    const active={svg,frame:0,current:from,focus};
+    motion=active;
+    let start;
+    function paint(values) {
+      const [x,y,w,h,r,tail]=values;
+      Object.assign(svg.style,{left:`${x}px`,top:`${y}px`,width:`${w}px`,height:`${h}px`});
+      draw(svg,w,h,r,tail);
+    }
+    paint(from);
+    function tick(now) {
+      if(motion!==active) return;
+      start??=now;
+      const t=Math.min(1,(now-start)/(open?285:225));
+      const e=t*t*(3-2*t);
+      active.current=from.map((v,i)=>mix(v,to[i],e));
+      paint(active.current);
+      if(t===1) finish(); else active.frame=requestAnimationFrame(tick);
+    }
+    active.frame=requestAnimationFrame(tick);
+  }
+
+  toggle.addEventListener('click',event=>setOpen(!open,event.detail===0));
+  close.addEventListener('click',()=>setOpen(false,true));
+  document.addEventListener('pointerdown',event=>{
+    if(open && !wrapper.contains(event.target)) setOpen(false,false);
+  });
+  wrapper.addEventListener('keydown',event=>{
+    if(!open||event.key!=='Escape') return;
+    event.preventDefault();
+    setOpen(false,true);
+  });
+  if(typeof ResizeObserver==='function') new ResizeObserver(panelOutline).observe(panel);
+  addEventListener('resize',()=>{finish();panelOutline();});
+  reduced.addEventListener('change',finish);
+
+  form.addEventListener('input',()=>{
+    message.setCustomValidity('');
+    status.textContent='';
+    const max=message.maxLength, length=message.value.length;
+    count.textContent=length>=max-150 ? `${length.toLocaleString('en-US')} / ${max.toLocaleString('en-US')}` : '';
+  });
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!message.value.trim()){
+      message.setCustomValidity('Write a quick message before sending.');
+      message.reportValidity();
+      return;
+    }
+    if(submitted) return;
+    const send=form.querySelector('button[type="submit"]');
+    submitted=true;
+    send.disabled=true;
+    status.textContent='Sending…';
+    try {
+      const response=await fetch('/api/contact',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      if(!response.ok) throw new Error('Send failed');
+      form.reset();
+      count.textContent='';
+      status.textContent='Message sent. Thanks for saying hi!';
+    } catch {
+      status.textContent='I couldn’t send your message. Try again, or email hello@hccoelho.com.';
+    } finally {
+      submitted=false;
+      send.disabled=false;
+    }
+  });
+  toggle.hidden=false;
+  const b=toggle.getBoundingClientRect();
+  draw(toggle.querySelector('.say-hi-outline'),b.width,b.height,17,8);
+})();

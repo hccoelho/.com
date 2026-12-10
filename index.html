@@ -14,6 +14,7 @@
  <script src="assets/character.js" defer></script>
  <link rel="preload" href="assets/caveat-intro.woff" as="font" type="font/woff" crossorigin>
  <script src="assets/intro-preview.js" defer></script>
+ <script src="assets/contact.js" defer></script>
 </head>
 <body>
  <a class="skip" href="#content">Skip to content</a>
@@ -185,35 +186,39 @@
 
    <section class="bench-work" aria-labelledby="bench-work-heading">
     <h2 class="bench-kicker" id="bench-work-heading">Work</h2>
-    <div class="bench-stories">
-     <article>
-      <p class="bench-company"><span class="bench-logo logo-grow" aria-hidden="true"></span><span class="visually-hidden">Grow Therapy</span><span class="bench-tenure"><time datetime="2025">2025</time>–<time datetime="2026">2026</time></span></p>
-      <div>
-       <h3>Making it easier to run an experiment</h3>
-       <p>Engineering leadership</p>
-      </div>
-     </article>
-     <article>
-      <p class="bench-company"><span class="bench-logo logo-included" aria-hidden="true"></span><span class="visually-hidden">Included Health</span><span class="bench-tenure"><time datetime="2022">2022</time>–<time datetime="2025">2025</time></span></p>
-      <div>
-       <h3>Giving care navigators time back</h3>
-       <p>Engineering leadership</p>
-      </div>
-     </article>
-     <article>
-      <p class="bench-company"><span class="bench-logo logo-uber" aria-hidden="true"></span><span class="visually-hidden">Uber</span><span class="bench-tenure"><time datetime="2018">2018</time>–<time datetime="2022">2022</time></span></p>
-      <div>
-       <h3>Taking an idea beyond its first markets</h3>
-       <p>Engineering leadership</p>
-      </div>
-     </article>
-     <article>
-      <p class="bench-company"><span class="bench-logo logo-microsoft" aria-hidden="true"></span><span class="visually-hidden">Microsoft</span><span class="bench-tenure"><time datetime="2008">2008</time>–<time datetime="2018">2018</time></span></p>
-      <div>
-       <h3>Writing software before leading teams</h3>
-       <p>Product engineering</p>
-      </div>
-     </article>
+    <div class="bench-stories work-disclosures">
+     <details class="work-item">
+      <summary class="work-summary">
+       <span class="bench-company"><span class="bench-logo logo-grow" aria-hidden="true"></span><span class="visually-hidden">Grow Therapy</span><span class="bench-tenure"><time datetime="2025">2025</time>–<time datetime="2026">2026</time></span></span>
+       <span class="work-label"><span class="work-headline">Making experiments easier to ship</span><span class="work-role">Engineering leadership</span></span>
+       <span class="work-expand" aria-hidden="true"></span>
+      </summary>
+      <div class="work-description"><p>Led engineering teams across the therapy marketplace. Brought marketing and product onto a shared platform so teams could run and ship experiments more easily.</p></div>
+     </details>
+     <details class="work-item">
+      <summary class="work-summary">
+       <span class="bench-company"><span class="bench-logo logo-included" aria-hidden="true"></span><span class="visually-hidden">Included Health</span><span class="bench-tenure"><time datetime="2022">2022</time>–<time datetime="2025">2025</time></span></span>
+       <span class="work-label"><span class="work-headline">Giving care navigators time back</span><span class="work-role">Engineering leadership</span></span>
+       <span class="work-expand" aria-hidden="true"></span>
+      </summary>
+      <div class="work-description"><p>Led teams building tools for care navigators, including AI-assisted support. After the Grand Rounds and Doctor On Demand merger, helped bring four mobile stacks onto one platform.</p></div>
+     </details>
+     <details class="work-item">
+      <summary class="work-summary">
+       <span class="bench-company"><span class="bench-logo logo-uber" aria-hidden="true"></span><span class="visually-hidden">Uber</span><span class="bench-tenure"><time datetime="2018">2018</time>–<time datetime="2022">2022</time></span></span>
+       <span class="work-label"><span class="work-headline">Building Uber Transit from zero</span><span class="work-role">Engineering leadership</span></span>
+       <span class="work-expand" aria-hidden="true"></span>
+      </summary>
+      <div class="work-description"><p>Helped start and scale Uber Transit as its founding engineering lead. Co-led the integration of Routematch as the business expanded.</p></div>
+     </details>
+     <details class="work-item">
+      <summary class="work-summary">
+       <span class="bench-company"><span class="bench-logo logo-microsoft" aria-hidden="true"></span><span class="visually-hidden">Microsoft</span><span class="bench-tenure"><time datetime="2008">2008</time>–<time datetime="2018">2018</time></span></span>
+       <span class="work-label"><span class="work-headline">Building for Windows Phone and Microsoft Teams</span><span class="work-role">Product engineering</span></span>
+       <span class="work-expand" aria-hidden="true"></span>
+      </summary>
+      <div class="work-description"><p>Built experiences for Windows Phone and the Windows App Marketplace. Later worked on Microsoft Account and helped build Microsoft Teams.</p></div>
+     </details>
     </div>
    </section>
   </main>
@@ -237,5 +242,45 @@
    </p>
   </footer>
  </div>
+ <div class="contact-float">
+  <button class="bench-say-hi" type="button" aria-expanded="false" aria-controls="contact-panel" hidden>
+   <svg class="say-hi-outline contact-surface" viewBox="0 0 96 51" aria-hidden="true" focusable="false">
+    <path d="M21 3 C10 3 3 11 3 21 C3 33 12 42 23 42 L66 42 Q73 49 84 49 Q80 46 79 41 C89 39 94 31 94 21 C94 10 87 3 76 3 Z"/>
+   </svg>
+   <span class="say-hi-lettering">Say hi</span>
+  </button>
+   <section class="bench-contact" id="contact-panel" aria-labelledby="contact-title" hidden>
+    <svg class="contact-surface contact-panel-outline" aria-hidden="true" focusable="false"><path/></svg>
+    <div class="contact-scroll">
+     <button class="contact-close" type="button" aria-label="Close contact form">×</button>
+     <h2 id="contact-title">Say hi</h2>
+    <p class="contact-intro">Working on something interesting? I’d love to hear about it.</p>
+    <form id="contact-form">
+     <div class="contact-fields">
+      <label for="contact-name">Name <span class="contact-optional">optional</span>
+       <input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100">
+      </label>
+      <label for="contact-email">Email
+       <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      </label>
+     </div>
+     <label class="contact-message-label" for="contact-message">Message
+      <textarea id="contact-message" name="message" rows="4" maxlength="1200" aria-describedby="contact-limit" required></textarea>
+     </label>
+     <div hidden><label>Leave this field empty<input name="website" autocomplete="off" tabindex="-1"></label></div>
+     <span class="visually-hidden" id="contact-limit">Up to 1,200 characters.</span>
+     <div class="contact-count" id="contact-count" aria-hidden="true"></div>
+     <div class="contact-actions">
+      <button class="contact-send" type="submit">Send</button>
+     </div>
+     <p class="contact-status" id="contact-status" role="status"></p>
+    </form>
+    </div>
+   </section>
+ </div>
+ <script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+ </script>
+ <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
