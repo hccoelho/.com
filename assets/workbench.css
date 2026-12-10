@@ -334,3 +334,73 @@
   opacity:0; pointer-events:none; overflow:visible;
   color:var(--type); transform-origin:45% 55%;
 }
+
+/* The timeline takes the place of the Work rows without moving the page. */
+.bench-work { position:relative; }
+.work-trail-trigger {
+  display:inline-flex; align-items:baseline; gap:0; padding:0;
+  border:0; background:none; color:inherit; font:inherit; text-transform:inherit;
+  letter-spacing:inherit; cursor:pointer;
+}
+.work-trail-trigger:focus-visible,.work-trail-close:focus-visible,.work-trail-scroll:focus-visible {
+  outline:1px solid var(--focus); outline-offset:4px;
+}
+.work-letter { position:relative; display:inline-block; }
+.work-letter-ink {
+  position:absolute; inset:0; width:100%; height:1.48em; overflow:visible;
+  opacity:0; pointer-events:none;
+}
+.work-letter-stroke,.work-letter-arm { fill:none; stroke:currentColor; stroke-width:1.56; stroke-linecap:round; stroke-linejoin:round; }
+.work-letter-mark { fill:currentColor; opacity:0; }
+.work-trail {
+  position:absolute; z-index:3; top:2.65rem; bottom:0; inset-inline:0;
+  min-height:min(16rem,60dvh); max-height:min(27rem,70dvh);
+  display:flex; flex-direction:column;
+  border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+  background:var(--canvas); color:var(--type);
+  animation:work-open .26s ease-out;
+}
+.work-trail[hidden] { display:none; }
+@keyframes work-open { from {opacity:0; transform:translateY(-2px)} to {opacity:1; transform:none} }
+.work-trail-top {
+  display:flex; align-items:center; justify-content:space-between; gap:.8rem;
+  padding:.73rem .45rem .45rem .35rem;
+}
+.work-trail-top h3 { margin:0; font:400 1.74rem/1.05 "Caveat Intro",ui-serif,Georgia,serif; }
+.work-trail-close {
+  width:2rem; height:2rem; padding:0; border:0; background:none;
+  color:var(--muted); font:400 1.3rem/1 system-ui,sans-serif; cursor:pointer;
+}
+.work-trail-scroll {
+  min-height:0; flex:1; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  scrollbar-color:var(--rule) transparent; padding:.14rem .95rem .55rem .1rem;
+}
+.work-trail-track { position:relative; }
+.work-trail-ink {
+  position:absolute; inset:0 auto 0 0; width:52px; height:100%;
+  fill:none; stroke:var(--muted); stroke-width:.92; stroke-linecap:round;
+  pointer-events:none;
+}
+.work-trail-ink path { stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 680ms ease-out; }
+.work-trail-milestones { position:relative; list-style:none; margin:0; padding:.4rem 0 .65rem; }
+.work-trail-stop { position:relative; padding:.48rem 0 .74rem 3.45rem; }
+.trail-dot {
+  width:5px; height:5px; border-radius:50%; position:absolute; box-sizing:border-box;
+  top:.9rem; left:20px; margin-left:-2.5px;
+  background:var(--canvas); border:1px solid var(--muted);
+  opacity:0; transition:opacity 210ms ease 145ms;
+}
+.trail-revealed .trail-dot { opacity:1; }
+.trail-date { margin:0; color:var(--soft); font-size:.73rem; letter-spacing:.015em; }
+.work-trail-stop h4 { margin:.03rem 0 .09rem; font-size:.91rem; font-weight:620; }
+.trail-detail { margin:0; max-width:33rem; color:var(--muted); font-size:.82rem; line-height:1.53; }
+.trail-word { display:inline-block; opacity:0; }
+.trail-revealed .trail-word {
+  animation:trail-write 170ms ease-out calc(var(--trail-delay,0ms) + var(--word-delay,0ms)) both;
+}
+@keyframes trail-write { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) {
+  .work-trail,.trail-revealed .trail-word { animation:none; }
+  .work-trail-ink path { stroke-dashoffset:0; transition:none; }
+  .trail-word,.trail-dot { opacity:1; transition:none; }
+}

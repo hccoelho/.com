@@ -15,6 +15,7 @@
  <link rel="preload" href="assets/caveat-intro.woff" as="font" type="font/woff" crossorigin>
  <script src="assets/intro-preview.js" defer></script>
  <script src="assets/contact.js" defer></script>
+ <script src="assets/work-trail.js" defer></script>
 </head>
 <body>
  <a class="skip" href="#content">Skip to content</a>
@@ -191,7 +192,9 @@
    </section>
 
    <section class="bench-work" aria-labelledby="bench-work-heading">
-    <h2 class="bench-kicker" id="bench-work-heading">Work</h2>
+    <h2 class="bench-kicker" id="bench-work-heading">
+     <button class="work-trail-trigger" type="button" aria-label="Work, show career timeline" aria-controls="work-trail" aria-expanded="false"><span class="work-letter" data-work-letter="W"><span class="work-letter-plain">W</span><svg class="work-letter-ink" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="work-letter-stroke"/><path class="work-letter-arm"/><path class="work-letter-mark" d="M2.10 12.25C5.36 12.10 5.97 10.94 7.41 8.43C8.66 6.25 10.33 4.18 14 3.35C11.79 4.95 10.93 6.44 9.67 8.64C8.22 11.22 6.04 13.20 2.10 12.25Z"/></svg></span><span class="work-letter" data-work-letter="O"><span class="work-letter-plain">O</span><svg class="work-letter-ink" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="work-letter-stroke"/><path class="work-letter-arm"/><path class="work-letter-mark" d="M2.10 12.25C5.36 12.10 5.97 10.94 7.41 8.43C8.66 6.25 10.33 4.18 14 3.35C11.79 4.95 10.93 6.44 9.67 8.64C8.22 11.22 6.04 13.20 2.10 12.25Z"/></svg></span><span class="work-letter" data-work-letter="R"><span class="work-letter-plain">R</span><svg class="work-letter-ink" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="work-letter-stroke"/><path class="work-letter-arm"/><path class="work-letter-mark" d="M2.10 12.25C5.36 12.10 5.97 10.94 7.41 8.43C8.66 6.25 10.33 4.18 14 3.35C11.79 4.95 10.93 6.44 9.67 8.64C8.22 11.22 6.04 13.20 2.10 12.25Z"/></svg></span><span class="work-letter" data-work-letter="K"><span class="work-letter-plain">K</span><svg class="work-letter-ink" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="work-letter-stroke"/><path class="work-letter-arm"/><path class="work-letter-mark" d="M2.10 12.25C5.36 12.10 5.97 10.94 7.41 8.43C8.66 6.25 10.33 4.18 14 3.35C11.79 4.95 10.93 6.44 9.67 8.64C8.22 11.22 6.04 13.20 2.10 12.25Z"/></svg></span></button>
+    </h2>
     <div class="bench-stories work-disclosures">
      <details class="work-item">
       <summary class="work-summary">
@@ -225,6 +228,70 @@
       </summary>
       <div class="work-description"><p>I got to work on things people used every day, like calling someone on Skype or signing in to a Microsoft service. I liked how much a small improvement could matter when that many people used it.</p></div>
      </details>
+    </div>
+    <div class="work-trail" id="work-trail" role="region" aria-labelledby="work-trail-title" hidden>
+     <div class="work-trail-top">
+      <h3 id="work-trail-title">The long way here</h3>
+      <button class="work-trail-close" type="button" aria-label="Close career timeline">×</button>
+     </div>
+     <div class="work-trail-scroll" tabindex="0" aria-label="Career milestones, in order">
+      <div class="work-trail-track">
+       <svg class="work-trail-ink" aria-hidden="true" focusable="false"><path pathLength="1"/></svg>
+       <ol class="work-trail-milestones">
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">Early days</p><h4>Making little games</h4><p class="trail-detail">In Portugal, I played games on a ZX Spectrum and a 286, then started making my own.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">Early 2000s</p><h4>Working at a network shop</h4><p class="trail-detail">My first taste of working with computers outside of home.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2003</p><h4>Universidade do Minho</h4><p class="trail-detail">I started studying computer science.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2006</p><h4>Teaching assistant</h4><p class="trail-detail">I went from being a student to helping teach.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2008</p><h4>Leaving university for Mobicomp</h4><p class="trail-detail">I finished my degree and started at Mobicomp.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2009</p><h4>Joining Microsoft</h4><p class="trail-detail">I joined Microsoft after it acquired Mobicomp.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2011</p><h4>Moving to the US</h4><p class="trail-detail">I moved to the United States to work on Windows Phone.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2014</p><h4>Rebuilding Microsoft Account</h4><p class="trail-detail">I worked on a ground-up rebuild of Microsoft Account for Windows 10.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2015</p><h4>Skype, then Teams</h4><p class="trail-detail">I joined Skype and later worked on Microsoft Teams.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2018</p><h4>Joining Uber</h4><p class="trail-detail">I started out working on rentals.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2019</p><h4>Starting Uber Transit</h4><p class="trail-detail">I was a founding engineering lead on Uber Transit, building for public transit agencies and the people they serve.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">Before 2022</p><h4>Uber Transit reaches $100M</h4><p class="trail-detail">What started as an idea became a $100M business.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2022</p><h4>Joining Included Health</h4><p class="trail-detail">I started working on how care navigators help people find and get care.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2023</p><h4>Putting AI to work</h4><p class="trail-detail">I used AI at work for the first time, in care navigation.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">Around 2024</p><h4>Included Health reaches profitability</h4><p class="trail-detail">About two years after I joined, the company reached profitability. Our work made care navigation faster and less costly.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">2025</p><h4>Joining Grow Therapy</h4><p class="trail-detail">I worked on growing the therapy marketplace by making experimentation part of how we worked.</p>
+        </li>
+        <li class="work-trail-stop"><span class="trail-dot" aria-hidden="true"></span>
+         <p class="trail-date">Late 2026</p><h4>Going all in on AI</h4><p class="trail-detail">I started spending more of my time building with AI and figuring out how it changes the way teams work.</p>
+        </li>
+       </ol>
+      </div>
+     </div>
     </div>
    </section>
   </main>
