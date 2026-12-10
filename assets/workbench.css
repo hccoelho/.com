@@ -66,10 +66,30 @@
 .sketch-stage .fine { stroke-width:.52; }
 .sketch-stage .paper-stroke { stroke:var(--paper); fill:none; }
 .sketch-stage .screen-dot { fill:var(--paper); stroke:none; }
-.sketch-stage #sketch-feet { transform-box:fill-box; transform-origin:20% 5%; }
-.sketch-stage[data-idle] #sketch-feet { animation:dangle-at-rest 7.5s ease-in-out infinite; }
-@keyframes dangle-at-rest { 0%,49%,100%{ transform:none } 57%{ transform:rotate(4deg) } 68%{ transform:rotate(-3deg) } 79%{ transform:rotate(1deg) } }
-@media(prefers-reduced-motion:reduce) { .sketch-stage #sketch-feet { animation:none !important; } }
+  .faint { opacity:.53; }
+  .playground [hidden] { display:none !important; }
+  .sit-sway, .sit-head, .sit-feet, .cheer, .mote, .typing {
+    transform-box:fill-box;
+  }
+  .sit-sway { transform-origin:55% 80%; animation:breathe 5.2s ease-in-out infinite; }
+  .sit-head { transform-origin:52% 87%; }
+  .sit-head { animation:glance 7.8s ease-in-out infinite; }
+  .sit-feet { transform-origin:17% 8%; animation:dangle 2.6s ease-in-out infinite; }
+  .cheer { transform-origin:50% 100%; animation:hop 1.8s ease infinite; }
+  .cheer.next { animation-delay:170ms; }
+  .mote { animation:float 1.65s ease-in-out infinite; }
+  .mote.next { animation-delay:280ms; }
+  .typing { transform-origin:11% 20%; animation:type 620ms steps(2,end) infinite; }
+  @keyframes breathe { 0%,100%{transform:none} 50%{transform:rotate(-1.5deg) translateY(-.28px)} }
+  @keyframes glance { 0%,62%,100%{transform:none} 70%,82%{transform:rotate(-6deg)} }
+  @keyframes dangle { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(8deg)} }
+  @keyframes hop { 0%,17%,50%,100%{transform:none} 34%{transform:translateY(-2.8px)} }
+  @keyframes float { 0%,100%{transform:none;opacity:.64} 50%{transform:translateY(-1.4px);opacity:1} }
+  @keyframes type { 0%,100%{transform:none} 50%{transform:rotate(-3.5deg)} }
+  @media(prefers-reduced-motion:reduce) { .playground svg * { animation:none !important; } }
+  .paused svg * { animation-play-state:paused !important; }
+  .playground { touch-action:manipulation; }
+
 .visually-hidden {
   position:absolute; width:1px; height:1px; padding:0; margin:-1px;
   overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;
