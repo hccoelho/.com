@@ -195,7 +195,7 @@
   stage.addEventListener("pointermove",event=>{
     if(event.pointerType!=="mouse"&&event.pointerType!=="pen")return;
     const bounds=stage.getBoundingClientRect();
-    const near=Math.abs(event.clientX-bounds.left-boyX)<29&&event.clientY-bounds.top>27;
+    const near=Math.abs(event.clientX-bounds.left-boyX)<29&&event.clientY>bounds.bottom-56;
     if(near===hoverNear)return;
     hoverNear=near;
     clearTimeout(hover);

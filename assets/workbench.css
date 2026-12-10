@@ -18,7 +18,7 @@
 .workbench {
   width:min(39rem,calc(100% - 3rem));
   margin-inline:auto;
-  padding-block:clamp(2.7rem,8.7vh,6.25rem) 3.25rem;
+  padding-block:clamp(1rem,3vh,1.6rem) 3.25rem;
 }
 .bench-head {
   --paper:var(--canvas);
@@ -44,7 +44,8 @@
   border:0;
   padding:0;
   width:100%;
-  height:83px;
+  height:65px;
+  position:relative;
   display:block;
   background:none;
   color:inherit;
@@ -52,7 +53,12 @@
   -webkit-tap-highlight-color:transparent;
 }
 .sketch-stage:focus-visible { outline:1px solid var(--focus); outline-offset:4px; }
-.sketch-stage svg { width:100%; height:100%; display:block; overflow:visible; }
+/* Keep the drawing at its original scale, anchored to the name and divider. */
+.sketch-stage svg {
+  position:absolute; inset:auto 0 0;
+  width:100%; height:83px; display:block; overflow:visible;
+  pointer-events:none;
+}
 .sketch-stage .divider { stroke:var(--rule); stroke-width:.85; }
 .sketch-stage .pen { stroke:currentColor; stroke-width:.77; fill:none; stroke-linecap:round; stroke-linejoin:round; }
 .sketch-stage .paper { fill:var(--paper); }
