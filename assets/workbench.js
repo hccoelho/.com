@@ -11,6 +11,31 @@
   const T=13.8;
   let span=0, origin=0, scale=1, begin=null, frame=0, wait=0, hover=0, current=0;
   let playing=false, seen=false, visible=true, hoverNear=false;
+  let low=0, high=0, boyX=null, direction=1, travel=null, lastClick=null;
+
+  function seat(lift=0,lean=0) {
+    attr("sketch-boy","transform","translate("+num((boyX-origin)/scale)+" "+num(-lift/scale)+") scale("+direction+" 1) rotate("+num(lean)+" -1 0)");
+  }
+  function restingRig() {
+    $("sketch-feet").style.display="";
+    $("sketch-stride").style.display="none";
+    attr("sketch-rise","transform","translate(0 0)");
+    attr("sketch-arm-rest","transform","translate(0 2.8)");
+  }
+  function strideLeg(side,sign,phase,standing,intensity,running){
+    const swing=sign*Math.sin(phase)*intensity;
+    const lift=Math.max(0,sign*Math.cos(phase))*Math.abs(swing)*(running?3:1.6);
+    const hipX=side==="front"?-1.95:-.35;
+    const hipY=lerp(-3.45,-7.15,standing);
+    const footX=lerp(side==="front"?2.05:3.35,hipX+swing*(running?5.8:4.25),standing);
+    const footY=lerp(side==="front"?10.1:10.45,-lift,standing);
+    const kneeX=lerp(side==="front"?2.35:3.8,(hipX+footX)*.5+1.25,standing);
+    const kneeY=lerp(1.15,(hipY+footY)*.54,standing);
+    const xy=(x,y)=>num(x)+" "+num(y);
+    attr("stride-"+side,"d","M"+xy(hipX-1.25,hipY)+" Q"+xy(kneeX-1.55,kneeY)+" "+xy(footX-1.05,footY-1.5)+
+      " L"+xy(footX+1.05,footY-1.5)+" Q"+xy(kneeX+1.45,kneeY-.35)+" "+xy(hipX+1.45,hipY-.22)+" Z");
+    attr("stride-shoe-"+side,"transform","translate("+xy(footX-3.4,footY-7.75)+")");
+  }
 
   function geometry() {
     const rect=stage.getBoundingClientRect();
@@ -19,7 +44,11 @@
     origin=Math.max(name+13,Math.min(span*.74,span-110));
     scale=clamp((span-origin-8)/102,.32,1);
     $("sketch-world").setAttribute("transform","translate("+num(origin)+" 60) scale("+num(scale)+")");
-    if(begin===null) draw(current);
+    low=Math.min(span-7, name+8);
+    high=Math.max(low,span-7);
+    boyX=playing||boyX===null?origin:clamp(boyX,low,high);
+    seat();
+    if(!travel&&begin===null) draw(current);
   }
   function attr(id,k,v){$(id).setAttribute(k,typeof v==="number"?num(v):v);}
   function alpha(id,x){attr(id,"opacity",clamp(x));}
@@ -99,10 +128,12 @@
   }
   function still(){draw(9.51);}
   function stop(){
-    clearTimeout(wait);clearTimeout(hover);cancelAnimationFrame(frame);begin=null;playing=false;
+    clearTimeout(wait);clearTimeout(hover);cancelAnimationFrame(frame);begin=null;playing=false;travel=null;
   }
   function rest(){
-    stop();draw(0);stage.toggleAttribute("data-idle",true);
+    stop();draw(0);seat();
+    restingRig();
+    stage.toggleAttribute("data-idle",true);
   }
   function tick(now){
     if(document.hidden||!visible||motion.matches){rest();return;}
@@ -113,7 +144,9 @@
     frame=requestAnimationFrame(tick);
   }
   function play(clicked=false){
-    if(playing||!visible||document.hidden)return;
+    if(playing||travel||!visible||document.hidden)return;
+    if(!clicked&&Math.abs(boyX-origin)>1)return;
+    boyX=origin;direction=1;seat();
     if(!clicked&&seen)return;
     if(motion.matches){
       if(clicked){stage.toggleAttribute("data-idle",false);still();}
@@ -128,11 +161,61 @@
     clearTimeout(wait);
     if(!seen&&visible&&!document.hidden&&!motion.matches)wait=setTimeout(()=>play(),11200);
   }
-  stage.addEventListener("click",()=>play(true));
+  function walkTo(raw,run) {
+    if(!visible||document.hidden)return;
+    const to=clamp(raw,low,high);
+    const prior=travel;
+    rest();
+    const distance=Math.abs(to-boyX);
+    const stumble=run&&(raw<low||raw>high)&&distance>3;
+    if(motion.matches||distance<2){
+      boyX=to;seat();
+      return;
+    }
+    direction=Math.sign(to-boyX);
+    const speed=run?205:79;
+    travel={from:boyX,to,duration:Math.max(run?225:325,distance/speed*1000+130),run,stumble,start:null,alreadyMoving:!!prior};
+    stage.toggleAttribute("data-idle",false);
+    frame=requestAnimationFrame(travelTick);
+  }
+  function travelTick(now) {
+    const trip=travel;
+    if(!trip||document.hidden||!visible||motion.matches){rest();return;}
+    trip.start??=now;
+    const age=now-trip.start;
+    const p=clamp(age/trip.duration);
+    const eased=.76*p+.24*smooth(p);
+    boyX=clamp(lerp(trip.from,trip.to,eased),low,high);
+    const wobble=trip.stumble?clamp((age-trip.duration)/280):0;
+    const rock=Math.sin(2*Math.PI*wobble)*16*(1-wobble);
+    const step=age/(trip.run?390:640)*2*Math.PI;
+    const taper=(1-ease(p,.82,1))*(trip.alreadyMoving?1:ease(age,0,115));
+    const stride=Math.sin(step)*(trip.run?34:24)*taper;
+    const bounce=(trip.run?1.45:.75)*Math.abs(Math.sin(step))*taper;
+    const stand=(trip.alreadyMoving?1:ease(age,0,140))*(1-ease(age,trip.duration+(trip.stumble?180:-115),trip.duration+(trip.stumble?350:60)));
+    const lean=(trip.run?11:4)*taper+rock;
+    seat(bounce,lean);
+    $("sketch-feet").style.display=stand>.035?"none":"";
+    $("sketch-stride").style.display=stand>.035?"":"none";
+    attr("sketch-rise","transform","translate(0 "+num(-3.7*stand)+")");
+    attr("sketch-arm-rest","transform","translate(0 2.8) rotate("+num(-stride*.66)+" -3 -13)");
+    strideLeg("back",-1,step,stand,taper,trip.run);
+    strideLeg("front",1,step,stand,taper,trip.run);
+    if(age>=trip.duration+(trip.stumble?350:60)){rest();return;}
+    frame=requestAnimationFrame(travelTick);
+  }
+  stage.addEventListener("click",event=>{
+    if(event.detail===0){lastClick=null;rest();play(true);return;}
+    const x=event.clientX-stage.getBoundingClientRect().left;
+    const run=event.detail===2||!!(lastClick&&event.timeStamp-lastClick.time<=315&&Math.abs(x-lastClick.x)<30);
+    lastClick=run?null:{x,time:event.timeStamp};
+    walkTo(x,run);
+  });
+  stage.addEventListener("dblclick",event=>event.preventDefault());
   stage.addEventListener("pointermove",event=>{
     if(event.pointerType!=="mouse"&&event.pointerType!=="pen")return;
     const bounds=stage.getBoundingClientRect();
-    const near=Math.abs(event.clientX-bounds.left-origin)<29&&event.clientY-bounds.top>27;
+    const near=Math.abs(event.clientX-bounds.left-boyX)<29&&event.clientY>bounds.bottom-56;
     if(near===hoverNear)return;
     hoverNear=near;
     clearTimeout(hover);

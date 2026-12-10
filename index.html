@@ -11,16 +11,18 @@
  <link rel="icon" href="assets/ink-rise.svg" type="image/svg+xml" sizes="any">
  <link rel="stylesheet" href="assets/site.css">
  <link rel="stylesheet" href="assets/workbench.css">
- <script src="assets/workbench.js" defer></script>
+ <script src="assets/character.js" defer></script>
+ <link rel="preload" href="assets/caveat-intro.woff" as="font" type="font/woff" crossorigin>
+ <script src="assets/intro-preview.js" defer></script>
 </head>
 <body>
  <a class="skip" href="#content">Skip to content</a>
  <div class="workbench">
   <header class="bench-head">
    <h1>Henrique Coelho</h1>
-   <button class="sketch-stage" type="button" aria-label="Play the Spectrum scene" aria-describedby="scene-description">
-    <svg class="pen" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-     <defs>
+   <div class="playground sketch-stage">
+    <svg xmlns="http://www.w3.org/2000/svg" class="pen" aria-hidden="true" focusable="false">
+        <defs>
           <!-- The pressure marks are filled tapered shapes rather than a uniform outline. -->
           <g id="boy-head">
             <path class="paper" d="M-4.15-1.1c-.31-2.43 1.22-4.55 3.28-4.78 2.15-.38 3.46.57 4 2.34L3.6-2.1l.7 1.07-.96.45c-.04 1.47-.96 2.75-2.39 2.96-1.48.12-2.59-.62-3.27-1.74-.9.31-1.65-.47-1.42-1.13Z"/>
@@ -62,50 +64,114 @@
             <path class="fine" d="M-6.76-4.78q3.1.72 4.17 2.96"/>
           </g>
         </defs>
-     <line class="divider" id="rail-split" x1="0" x2="100%" y1="60.5" y2="60.5"/>
-     <line class="divider" id="rail-right" x1="100%" x2="100%" y1="60.5" y2="60.5"/>
-     <g id="sketch-world" transform="translate(330 60)">
-      <g id="console" opacity="0">
-       <path id="spectrum-cable" pathLength="1" class="fine" stroke-dasharray="1" stroke-dashoffset="1" d="M13.1 .48Q17.76 1.3 20.9-.73q3.02-2.02 7.26-1.12"/>
-       <g id="spectrum-keys">
-        <path class="paper fine" d="m7.6-3.3 11.91-.05 1.75 2.74-13.51.01Z"/>
-        <path class="brush" d="M8.88-2.91h10.11l.91 1.9H8.87Z"/>
-        <path class="fine paper-stroke" d="M9.66-2.48h7.48m-7.6.68h8.16m.78.48.61-.95"/>
-       </g>
-       <g id="spectrum-crt">
-        <path class="paper" d="m24.5-13.69 11.8-.08 2.41 2.03-.35 8.64-2.7 1.23-11.45-.17Z"/>
-        <path class="paper fine" d="m27.32-1.94 7.35.03.93 1.34-9.02.1Z"/>
-        <path class="fine" d="m36.28-13.76-.41 11.68m.96-8.86.81.38m-.87.34.81.32"/>
-        <path class="brush" d="M26.06-11.97q3.92-.54 8.35-.21l-.18 7.82q-4.68.52-8.46.01Z"/>
-        <path id="screen-code" class="fine paper-stroke" opacity="0" d="M27.13-9.86h2.54m1.04 0h1.82m-5.4 1.37h3.75m-3.75 1.41h2.71"/>
-        <rect id="screen-cursor" x="27.2" y="-6.19" width="1.95" height=".61" class="screen-dot"/>
-       </g>
-      </g>
-      <g id="sketch-boy">
-       <g id="sketch-lean">
-        <use href="#seated-body" transform="translate(0 2.8)"/>
-        <g id="sketch-face"><use href="#boy-head" transform="translate(-.46 -16.1) rotate(-5)"/></g>
-        <g id="sketch-arm">
-         <use id="sketch-arm-rest" href="#rest-arm" transform="translate(0 2.8)"/>
-         <path id="sketch-arm-type" class="paper fine" opacity="0" d="M-1.7-10.9q1.28-.75 2.31.26l2.6 4.9 5.13 1.12 1.66-.17.9.74q-.3.53-1.62.61L2.43-4.1q-.91-.19-1.5-1.23l-2.81-3.92"/>
+        <line class="divider" id="divider" x1="0" x2="100%" y1="60.5" y2="60.5"/>
+        <path id="rope" class="fine" hidden="" opacity=".66"/><g id="boy" transform="translate(130 60)">
+          <g id="facing">
+            <g id="sit" transform="translate(0 2.8)">
+              <g class="sit-sway">
+                <use href="#seated-body"/>
+                <g class="sit-head"><use href="#boy-head" transform="translate(-.46 -18.9) rotate(-5)"/></g>
+                <use href="#rest-arm"/>
+              </g>
+              <g class="sit-feet"><use href="#feet"/></g>
+            </g>
+            <g id="rig">
+              <path id="leg-back" class="paper fine"/>
+              <path id="shoe-back" class="paper fine"/>
+              <path id="leg-front" class="paper"/>
+              <path id="shoe-front" class="paper fine"/>
+              <path id="rig-shirt" class="paper"/>
+              <path id="rig-pressure" class="brush"/>
+              <g id="rig-head">
+                <use href="#boy-head" id="profile-head"/>
+                <g id="front-head" style="opacity:0">
+                  <path class="paper" d="M-4.1-1.9q-.24-3.77 3.7-4.07 3.5-.2 4.34 3.29l.07 2.57Q3.62 2.48.33 2.5-2.95 2.51-3.77.31Z"/>
+                  <path class="brush" d="M-4.37-1.83q-.45-3.55 2.55-4.15l-.75-.39q2.1-.7 3.79.21 1.04.04 1.54-.45l-.46 1.05q1.82.57 1.86 2.45-1.49-.97-3.73-1.62-.9.95-3.34 1.1l.24-.65q-1.21.78-1.7 2.45Z"/>
+                  <path class="fine" d="M-.65.98q.59.19 1.28-.04"/>
+                  <circle class="brush" cx="-1.59" cy="-1.81" r=".37"/><circle class="brush" cx="1.65" cy="-1.81" r=".37"/>
+                </g>
+                <g id="laugh-mouth" hidden="">
+                  <path class="paper" stroke="none" d="M.4-.1h2.8v1.9H.4Z"/>
+                  <path class="brush" d="M.65.2q1.05.3 2.22-.21-.42 1.23-1.21 1.38Q.95 1.23.65.2Z"/>
+                  <path class="fine" d="m4.8-1.4 1.02-.35m-1.17 1.65 1.2.21"/>
+                </g>
+              </g>
+              <path id="rig-arm" class="paper fine"/>
+              <path id="rig-hand" class="fine"/>
+            </g>
+            <g id="props" hidden="">
+              <g class="cameo" data-prop="spectrum" hidden="">
+                <g data-actor=""><use href="#work-pose"/>
+                <path class="paper" d="M-5.21-13.72q1.38-.71 2.68.82l2.08 3.12 4.48 1.5q.8.8-.46 1.21l-4.9-.66-3.85-3.53"/>
+                </g><g data-object=""><path class="paper" d="m3.98-4.48 8.67-.05 1.04 3.2H3.63Z"/>
+                <path class="fine" d="m5.08-3.54 6.35-.1M4.71-2.41l7.48-.08m-.82-1.29 1.27 1.37"/>
+                <path class="paper" d="m14.86-12.23 8.41-.24 2.52 1.82-.02 8.2-2.62 1.15-8.69-.19Z"/>
+                <path class="fine" d="m23.22-12.42-.19 10.98m-6.64-8.82 5.3-.19-.09 6.55-5.68.03Zm.73 2.02 1.09 1.17-1.2.88m2.23.3 1.01-.04"/>
+                <path class="fine faint" d="M13.65-1.93q.48 1.21 1.89.8"/>
+              </g></g>
+              <g class="cameo" data-prop="laptop" hidden="">
+                <g data-actor=""><use href="#work-pose"/>
+                <g class="typing"><path class="paper" d="M-5.65-14.27q1.11-.74 2.73.36L.16-8.79l6.25 1.91q1.8.18 1.89 1.33-.62.59-2.38.28L-.7-6.38l-4.66-4.2"/></g>
+                <path class="fine" d="m-2.24-19.18 2.22.3-.66 1.69-1.83-.32m.09-1.62-2.89-.51"/>
+              </g><g data-object=""><use href="#laptop" transform="translate(8 -.05)"/>
+                </g></g>
+              <g class="cameo" data-prop="bulb" hidden="">
+                <g transform="translate(0 2.8)">
+                <g data-actor=""><use href="#seated-body"/>
+                <use href="#boy-head" transform="translate(-.15 -19.14) rotate(-15)"/>
+                <use href="#feet"/>
+                <path class="paper" d="M-1.72-14.66q1.45-.84 2.25.19l2.3 2.3 3.38-3.77.47-2.29 1.22-.29.81 1.89-.84 2.06-4.02 5.13q-.88.88-2.04.19l-3.28-3.09"/>
+                </g><g data-object=""><path class="paper" d="M6.71-19.15 6.33-20.4q-1.07-.7-1.1-2.01.03-1.78 1.82-1.97 2.2-.19 2.55 1.68.18 1.33-.95 2.23l-.26 1.29Z"/>
+                <path class="fine" d="m6.68-21.88.7.79.58-.94m-1.05 2.24 1.52.03M4.34-24.6l-1.02-.84m4.06-1.21-.2-1.1m3.08 2.63.98-.85"/>
+              </g></g>
+              </g>
+              <g class="cameo" data-prop="chart" hidden="">
+                <g transform="translate(0 2.8)">
+                <g data-actor=""><use href="#seated-body"/>
+                <use href="#boy-head" transform="translate(-.52 -18.94) rotate(7)"/>
+                <use href="#feet"/>
+                <path class="paper" d="M-2.15-14.57q1.32-.95 2.63.29l2.41 4.26 4.42.86q1.51-.28 1.73.71-.23 1.01-1.75.96L2-7.78l-4.06-4.05"/>
+              </g><g data-object=""><path class="paper" d="m6.8-13.7 11-.8 1.31 10.75-10.83 1.05Z"/>
+                <path class="fine" d="m9.81-6.43 2.43-3.14 1.51.85 2.15-3.86m-1.62.53 1.62-.53.39 1.46"/>
+                </g></g>
+              </g>
+              <g class="cameo" data-prop="team" hidden="">
+                <g transform="translate(0 2.8)">
+                <g data-actor=""><use href="#seated-body"/>
+                <use href="#boy-head" transform="translate(-.46 -18.9) rotate(-6)"/>
+                <use href="#rest-arm"/>
+                <use href="#feet"/>
+                </g><g data-object=""><g transform="translate(-13 -3.3) scale(.91)"><g class="cheer"><use href="#friend"/></g></g>
+                <g transform="translate(15 -3.3) scale(.98)"><g class="cheer next"><use href="#friend"/></g></g>
+              </g></g>
+              </g>
+              <g class="cameo" data-prop="agents" hidden="">
+                <g data-actor=""><use href="#work-pose"/>
+                <g class="typing"><path class="paper" d="M-5.61-14.26q1.23-.83 2.75.37l2.93 5.07 6.14 2.38q1.6-.1 1.83 1.13-.68.62-2.28.22L-.67-6.39l-4.59-4.19"/></g>
+                </g><g data-object=""><use href="#laptop" transform="translate(8 -.05)"/>
+                <g transform="translate(10 -14)">
+                  <g class="mote">
+                    <path class="fine" d="M-2.25.15q.1-2.08 2.19-2.2 2.33.19 2.23 2.24-.22 1.91-2.21 1.96C-1.6 2.2-2.21 1.32-2.25.15Z"/>
+                    <path class="brush" d="M-1.07-.28a.34.34 0 1 1 0 .68.34.34 0 1 1 0-.68m1.45 0a.34.34 0 1 1 0 .68.34.34 0 1 1 0-.68"/>
+                  </g>
+                </g>
+                <g transform="translate(18 -17.5) scale(.82)">
+                  <g class="mote next">
+                    <path class="fine" d="M-2.25.15q.1-2.08 2.19-2.2 2.33.19 2.23 2.24-.22 1.91-2.21 1.96C-1.6 2.2-2.21 1.32-2.25.15Z"/>
+                    <path class="brush" d="M-1.07-.28a.34.34 0 1 1 0 .68.34.34 0 1 1 0-.68m1.45 0a.34.34 0 1 1 0 .68.34.34 0 1 1 0-.68"/>
+                  </g>
+                </g>
+              </g></g>
+            </g>
+          </g>
         </g>
-       </g>
-       <g transform="translate(0 2.8)"><g id="sketch-feet"><use href="#feet"/></g></g>
-      </g>
-      <g id="new-platform" opacity="0"><path class="brush" transform="translate(69.4 -3.4) scale(.9)" d="M2.10 12.25C5.36 12.10 5.97 10.94 7.41 8.43C8.66 6.25 10.33 4.18 14 3.35C11.79 4.95 10.93 6.44 9.67 8.64C8.22 11.22 6.04 13.20 2.10 12.25Z"/></g>
-      <g id="pixel" class="brush" opacity="0" shape-rendering="crispEdges">
-       <path d="M-1.15-6.4h3.38v1.14H1.1v1.1H-.05v1.1h-1.1v1.01h-2.18v-.98h1.1v-2.25h1.08Z"/>
-       <path id="pixel-legs" d="M-1.15-2.15H0v2.16h-2.26v-1.08h1.11ZM0-2.15h1.1v1.08h1.13V.01H1.1v-.99H0Z"/>
-      </g>
-     </g>
-    </svg>
-   </button>
-   <span class="visually-hidden" id="scene-description">A childhood memory in miniature. A pixel character misses a jump, so a boy draws a little ramp into the game and tries again.</span>
+      </svg>
+   </div>
   </header>
 
   <main id="content">
    <section class="bench-intro" aria-label="Introduction">
-    <p class="bench-lede">I write about scaling businesses to hundreds of millions, building my house, and how teams work differently with AI.</p>
+    <p class="bench-lede" data-word-intro>I write about scaling businesses to hundreds of millions, building my house, and how teams work differently with AI.</p>
    </section>
 
    <section class="bench-feature" aria-labelledby="featured-label">
@@ -118,34 +184,34 @@
    </section>
 
    <section class="bench-work" aria-labelledby="bench-work-heading">
-    <h2 class="bench-kicker" id="bench-work-heading">Selected work</h2>
+    <h2 class="bench-kicker" id="bench-work-heading">Work</h2>
     <div class="bench-stories">
      <article>
-      <p class="bench-company"><span class="bench-logo logo-grow" aria-hidden="true"></span><span class="visually-hidden">Grow Therapy</span></p>
+      <p class="bench-company"><span class="bench-logo logo-grow" aria-hidden="true"></span><span class="visually-hidden">Grow Therapy</span><span class="bench-tenure"><time datetime="2025">2025</time>–<time datetime="2026">2026</time></span></p>
       <div>
        <h3>Making it easier to run an experiment</h3>
-       <p>Description coming soon.</p>
+       <p>Engineering leadership</p>
       </div>
      </article>
      <article>
-      <p class="bench-company"><span class="bench-logo logo-included" aria-hidden="true"></span><span class="visually-hidden">Included Health</span></p>
+      <p class="bench-company"><span class="bench-logo logo-included" aria-hidden="true"></span><span class="visually-hidden">Included Health</span><span class="bench-tenure"><time datetime="2022">2022</time>–<time datetime="2025">2025</time></span></p>
       <div>
        <h3>Giving care navigators time back</h3>
-       <p>Description coming soon.</p>
+       <p>Engineering leadership</p>
       </div>
      </article>
      <article>
-      <p class="bench-company"><span class="bench-logo logo-uber" aria-hidden="true"></span><span class="visually-hidden">Uber</span></p>
+      <p class="bench-company"><span class="bench-logo logo-uber" aria-hidden="true"></span><span class="visually-hidden">Uber</span><span class="bench-tenure"><time datetime="2018">2018</time>–<time datetime="2022">2022</time></span></p>
       <div>
        <h3>Taking an idea beyond its first markets</h3>
-       <p>Description coming soon.</p>
+       <p>Engineering leadership</p>
       </div>
      </article>
      <article>
-      <p class="bench-company"><span class="bench-logo logo-microsoft" aria-hidden="true"></span><span class="visually-hidden">Microsoft</span></p>
+      <p class="bench-company"><span class="bench-logo logo-microsoft" aria-hidden="true"></span><span class="visually-hidden">Microsoft</span><span class="bench-tenure"><time datetime="2008">2008</time>–<time datetime="2018">2018</time></span></p>
       <div>
        <h3>Writing software before leading teams</h3>
-       <p>Description coming soon.</p>
+       <p>Product engineering</p>
       </div>
      </article>
     </div>
@@ -162,6 +228,13 @@
   <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
 </svg></a>
    <a class="bench-social" href="https://claude.ai/u/hccoelho" aria-label="@hccoelho on Claude"><span>@hccoelho</span><svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></a>
+   <p class="bench-location">
+    <svg viewBox="0 0 24 13" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+     <path d="M1.3 9.6Q12 9.45 22.7 9.55M7.4 11.9L7.5 1.6m9 10.2L16.6 1.4M1.6 7.9Q5 6.7 7.5 2.1Q12 12.4 16.6 2Q19.2 6.7 22.4 7.7"/>
+     <path d="M5 6v3.5m4.6-3.7v3.6m4.7-3.6v3.6m4.8-3.2v3.2"/>
+    </svg>
+    San Francisco Bay Area
+   </p>
   </footer>
  </div>
  <script>
