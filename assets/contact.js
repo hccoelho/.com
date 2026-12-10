@@ -129,7 +129,27 @@
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(Object.fromEntries(new FormData(form))),
       });
-      if(!response.ok) throw new Error('Send failed');
+      if(!response.ok) {
+        const result=await response.json().catch(()=>null);
+        const issues={
+          CONTACT_KEY_MISSING:'Vercel is missing BREVO_API_KEY for this deployment.',
+          CONTACT_SENDER_MISSING:'Vercel is missing a valid CONTACT_FROM_EMAIL for this deployment.',
+          CONTACT_ORIGIN:'The form request did not match the preview origin.',
+          CONTACT_RATE:'Too many attempts. Wait a few minutes and try again.',
+          BREVO_IP:'Brevo blocked the Vercel server IP.',
+          BREVO_AUTH:'Brevo did not accept the API key or its permissions.',
+          BREVO_RATE:'Brevo is limiting sends right now.',
+          BREVO_REJECTED:'Brevo rejected the send. Check the verified sender and Brevo account status.',
+          BREVO_UNAVAILABLE:'Brevo returned a server error.',
+          BREVO_NETWORK:'The Vercel function could not reach Brevo.',
+        };
+        const issue=result?.code && Object.hasOwn(issues,result.code)?issues[result.code]:null;
+        const preview=location.hostname.endsWith('.vercel.app');
+        status.textContent=preview
+          ? (issue??`The contact function returned HTTP ${response.status}.`)
+          : 'I couldn’t send your message. Try again, or email hello@hccoelho.com.';
+        return;
+      }
       form.reset();
       count.textContent='';
       status.textContent='Message sent. Thanks for saying hi!';

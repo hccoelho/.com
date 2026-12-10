@@ -51,7 +51,7 @@ export default {
     const origin=req.headers.get('origin');
     // Same-origin only, including Vercel preview deployments.
     if(!origin||origin!==new URL(req.url).origin || req.headers.get('sec-fetch-site')==='cross-site')
-      return answer(403,{error:'Request not allowed'});
+      return answer(403,{error:'Request not allowed',code:'CONTACT_ORIGIN'});
     if(!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')||''))
       return answer(415,{error:'Expected JSON'});
     let data;
@@ -64,8 +64,8 @@ export default {
       return answer(400,{error:'Check the name, email and message fields'});
     const apiKey=process.env.BREVO_API_KEY;
     const from=process.env.CONTACT_FROM_EMAIL;
-    if(!apiKey||!validAddress(from)) return answer(503,{error:'Contact email is not configured'});
-    if(!allowedRate(req,Date.now())) return answer(429,{error:'Please try again later'},{'Retry-After':'600'});
+    if(!apiKey||!validAddress(from)) return answer(503,{error:'Contact email is not configured',code:!apiKey?'CONTACT_KEY_MISSING':'CONTACT_SENDER_MISSING'});
+    if(!allowedRate(req,Date.now())) return answer(429,{error:'Please try again later',code:'CONTACT_RATE'},{'Retry-After':'600'});
 
     try {
       const delivery=await fetch('https://api.brevo.com/v3/smtp/email',{
@@ -77,10 +77,20 @@ export default {
           textContent:`${name.trim()||'A website visitor'}\n${email}\n\n${message.trim()}`,
         }),
       });
-      if(!delivery.ok) return answer(502,{error:'Email delivery unavailable'});
+      if(!delivery.ok) {
+        const data=await delivery.json().catch(()=>null);
+        const detail=typeof data?.message==='string'?data.message:'';
+        const code=/unrecognized ip|unauthorized ip|ip address.*(?:not|block)/i.test(detail)?'BREVO_IP':
+          delivery.status===401||delivery.status===403?'BREVO_AUTH':
+          delivery.status===429?'BREVO_RATE':
+          delivery.status>=500?'BREVO_UNAVAILABLE':'BREVO_REJECTED';
+        console.warn('Contact provider request failed',{code,status:delivery.status});
+        return answer(502,{error:'Email delivery unavailable',code});
+      }
       return answer(200,{ok:true});
     } catch {
-      return answer(502,{error:'Email delivery unavailable'});
+      console.warn('Contact provider request failed',{code:'BREVO_NETWORK'});
+      return answer(502,{error:'Email delivery unavailable',code:'BREVO_NETWORK'});
     }
   },
 };
