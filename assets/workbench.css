@@ -74,23 +74,16 @@
   letter-spacing:-.012em;
   color:var(--muted);
 }
-.intro-word { display:inline-block; white-space:nowrap; }
-.intro-letter { position:relative; }
-[data-type-intro][data-writing] .intro-letter:not([data-shown]) { opacity:0; }
-[data-type-intro] .intro-letter[data-caret]::after {
-  content:"";
-  position:absolute;
-  top:.15em;
-  right:-.13em;
-  width:1px;
-  height:.84em;
-  background:currentColor;
-  opacity:.7;
+.intro-ink-word {
+  display:inline-block;
+  height:1.32em;
+  vertical-align:-.37em;
+  fill:none;
+  stroke:currentColor;
+  stroke-linecap:round;
+  stroke-linejoin:round;
 }
-@media(prefers-reduced-motion:reduce) {
-  [data-type-intro][data-writing] .intro-letter:not([data-shown]) { opacity:1; }
-  [data-type-intro] .intro-letter[data-caret]::after { display:none; }
-}
+.intro-ink-word path { stroke-dasharray:1 1; }
 .bench-intro p + p { margin-top:1rem; color:var(--muted); }
 .bench-kicker {
   color:var(--soft);
