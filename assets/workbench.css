@@ -144,6 +144,11 @@
 }
 .bench-stories article + article { border-top:1px solid var(--rule); }
 .bench-company { color:var(--muted); padding-top:.15rem; }
+.bench-tenure {
+  display:block; margin-top:.38rem;
+  color:var(--soft); font-size:.77rem; line-height:1.25;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
 .bench-logo {
   display:block;
   width:var(--mark-width,6rem);
@@ -178,7 +183,8 @@
   .bench-intro { padding-bottom:1.75rem; }
   .bench-intro .bench-lede,.bench-feature h2 { text-wrap:initial; }
   .bench-stories article { grid-template-columns:1fr; gap:.27rem; }
-  .bench-company { padding-top:0; }
+  .bench-company { display:flex; align-items:center; flex-wrap:wrap; gap:.32rem .78rem; padding-top:0; }
+  .bench-tenure { margin-top:0; }
   .bench-logo { height:1.08rem; }
   .bench-location { flex-basis:100%; margin-inline-start:0; }
 }
