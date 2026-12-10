@@ -9,7 +9,7 @@ test('contact handler validates requests and routes only to hello with Reply-To'
     deliveries.push({url,options,payload:JSON.parse(options.body)});
     return new Response(null,{status:fail?403:201});
   };
-  const keys=['RESEND_API_KEY','CONTACT_FROM_EMAIL'];
+  const keys=['BREVO_API_KEY','CONTACT_FROM_EMAIL'];
   const original=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
   function call(data,opts={}) {
     const origin=opts.origin??'https://www.hccoelho.com';
@@ -24,7 +24,7 @@ test('contact handler validates requests and routes only to hello with Reply-To'
     for(const key of keys) delete process.env[key];
     assert.equal((await call(fields)).status,503);
     assert.equal(deliveries.length,0);
-    process.env.RESEND_API_KEY='test-only-key';
+    process.env.BREVO_API_KEY='test-only-key';
     process.env.CONTACT_FROM_EMAIL='contact@send.hccoelho.com';
     assert.equal((await call(fields,{method:'GET'})).status,405);
     assert.equal((await call(fields,{origin:'https://example.com'})).status,403);
@@ -37,9 +37,12 @@ test('contact handler validates requests and routes only to hello with Reply-To'
     assert.equal((await call({...fields,website:'bot'})).status,200);
     assert.equal(deliveries.length,0);
     assert.equal((await call({...fields,to:'untrusted@example.com'})).status,200);
-    assert.deepEqual(deliveries[0].payload.to,['hello@hccoelho.com']);
-    assert.equal(deliveries[0].payload.reply_to,'preview@example.com');
-    assert.equal(deliveries[0].url,'https://api.resend.com/emails');
+    assert.deepEqual(deliveries[0].payload.to,[{email:'hello@hccoelho.com'}]);
+    assert.equal(deliveries[0].payload.replyTo.email,'preview@example.com');
+    assert.equal(deliveries[0].url,'https://api.brevo.com/v3/smtp/email');
+    assert.equal(deliveries[0].options.headers['api-key'],'test-only-key');
+    assert.deepEqual(deliveries[0].payload.sender,{name:'hccoelho.com',email:'contact@send.hccoelho.com'});
+    assert.match(deliveries[0].payload.textContent,/A test hello$/);
     fail=true;
     assert.equal((await call(fields)).status,502);
     fail=false;

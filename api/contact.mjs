@@ -62,19 +62,19 @@ export default {
     const {name='',email,message}=data;
     if(typeof name!=='string'||name.length>100||!validAddress(email)||typeof message!=='string'||!message.trim()||message.length>1200)
       return answer(400,{error:'Check the name, email and message fields'});
-    const apiKey=process.env.RESEND_API_KEY;
+    const apiKey=process.env.BREVO_API_KEY;
     const from=process.env.CONTACT_FROM_EMAIL;
     if(!apiKey||!validAddress(from)) return answer(503,{error:'Contact email is not configured'});
     if(!allowedRate(req,Date.now())) return answer(429,{error:'Please try again later'},{'Retry-After':'600'});
 
     try {
-      const delivery=await fetch('https://api.resend.com/emails',{
+      const delivery=await fetch('https://api.brevo.com/v3/smtp/email',{
         method:'POST',signal:AbortSignal.timeout(8000),
-        headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},
+        headers:{'api-key':apiKey,'Content-Type':'application/json',Accept:'application/json'},
         body:JSON.stringify({
-          from:`hccoelho.com <${from}>`,to:[inbox],reply_to:email,
+          sender:{name:"hccoelho.com",email:from},to:[{email:inbox}],replyTo:{email},
           subject:'A hello from hccoelho.com',
-          text:`${name.trim()||'A website visitor'}\n${email}\n\n${message.trim()}`,
+          textContent:`${name.trim()||'A website visitor'}\n${email}\n\n${message.trim()}`,
         }),
       });
       if(!delivery.ok) return answer(502,{error:'Email delivery unavailable'});
