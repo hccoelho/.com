@@ -275,6 +275,10 @@
      </div>
      <p class="contact-status" id="contact-status" role="status"></p>
     </form>
+    <div class="contact-thanks" hidden>
+     <p class="contact-thanks-title" tabindex="-1">Thank you!</p>
+     <p>Message sent.</p>
+    </div>
     </div>
    </section>
  </div>
@@ -282,5 +286,18 @@
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
  </script>
  <script defer src="/_vercel/insights/script.js"></script>
+ <p class="visually-hidden" id="contact-delivery-announcement" role="status"></p>
+ <template id="contact-visitor-template">
+  <svg class="contact-visitor" viewBox="0 0 46 48" aria-hidden="true" focusable="false">
+   <g transform="translate(20 41)">
+    <path class="visitor-paper" d="M-1.8-9.4 Q.5-10 3-9.5 L2.9-4 5-2.2 Q5.1-.6 2.1-.9 L.7-2.7 -1.7-6.4Z"/>
+    <path class="visitor-paper" d="M-4.6-10.1 Q-2.6-10.9-.6-9.5 L-1-4 1-2.1 Q.5-.65-2.9-1.3 L-3.8-3.6Z"/>
+    <use href="#seated-body" transform="translate(-.2 -5)"/>
+    <use href="#boy-head" transform="translate(-1 -24) rotate(-7)"/>
+    <path class="visitor-paper" d="M-.2-19.4 Q1-20.1 2-18.4 L3.2-15.8 7.1-18.3 7.2-20.3 Q7.4-21.2 8.3-20.8 L8.9-19.5 Q9.8-20.3 10.5-19.2 L10.5-17.6 Q10-16.1 8.2-16 L3.2-12.1 Q1.6-11.4.7-13.2 L-1.1-17.4 Q-1.4-18.6-.2-19.4Z"/>
+    <path class="visitor-fine" d="M9-23l.2-1.4m2.4 2.8 1.05-.85"/>
+   </g>
+  </svg>
+ </template>
 </body>
 </html>

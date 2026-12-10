@@ -10,8 +10,14 @@
   const close = panel.querySelector('.contact-close');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const outline = panel.querySelector('.contact-panel-outline');
+  const thanks = panel.querySelector('.contact-thanks');
+  const introTitle = panel.querySelector('#contact-title');
+  const introCopy = panel.querySelector('.contact-intro');
+  const scroll = panel.querySelector('.contact-scroll');
+  const announcement = document.getElementById('contact-delivery-announcement');
+  const visitorTemplate = document.getElementById('contact-visitor-template');
   const svgNS = 'http://www.w3.org/2000/svg';
-  let open = false, motion = null, submitted = false;
+  let open = false, motion = null, submitted = false, visit = null;
 
   // Both resting outlines and the moving surface use this one right-tailed contour.
   function bubble(w, h, r, tail) {
@@ -48,7 +54,7 @@
     active.svg.remove();
     panel.removeAttribute('data-morphing');
     panel.hidden=!open;
-    if(!open) toggle.style.removeProperty('visibility');
+    if(!open) { toggle.style.removeProperty('visibility'); resetThanks(); }
     if(active.focus) (open ? close : toggle).focus({preventScroll:true});
   }
   function setOpen(next,focus=false) {
@@ -56,11 +62,13 @@
     const from=motion?.current ?? (open ? shape(panel,19,12) : shape(toggle,17,8));
     if(motion) { motion.focus=false; finish(); }
     open=next;
+    if(!open) clearVisit();
     toggle.setAttribute('aria-expanded',String(open));
     if(open) { panel.hidden=false; panelOutline(); }
     const to=open ? shape(panel,19,12) : shape(toggle,17,8);
     if(reduced.matches||!from[2]||!to[2]) {
       panel.hidden=!open;
+      if(!open) resetThanks();
       if(focus) (open ? close : toggle).focus({preventScroll:true});
       return;
     }
@@ -92,6 +100,87 @@
     active.frame=requestAnimationFrame(tick);
   }
 
+  function resetThanks() {
+    if(!thanks) return;
+    thanks.hidden=true;
+    form.hidden=false;
+    introTitle.hidden=false;
+    introCopy.hidden=false;
+    panel.setAttribute('aria-labelledby','contact-title');
+  }
+  function clearVisit() {
+    if(!visit) return;
+    const active=visit;
+    visit=null;
+    for(const animation of active.animations) animation.cancel();
+    clearTimeout(active.timer);
+    active.sprite?.remove();
+    active.header?.removeAttribute('data-contact-visit');
+  }
+  function closeAfterThanks(active) {
+    if(visit!==active||!open) return;
+    setOpen(false,wrapper.contains(document.activeElement));
+  }
+  function completeDelivery() {
+    if(announcement) announcement.textContent='Message sent. Thank you for saying hi!';
+    if(!open||!thanks) return;
+    clearVisit();
+    const focused=wrapper.contains(document.activeElement);
+    const before=scroll.getBoundingClientRect().height;
+    form.hidden=true;
+    introTitle.hidden=true;
+    introCopy.hidden=true;
+    thanks.hidden=false;
+    const title=thanks.querySelector('.contact-thanks-title');
+    title.id='contact-thanks-title';
+    panel.setAttribute('aria-labelledby',title.id);
+    if(focused) title.focus({preventScroll:true});
+    const active={animations:[],timer:0,sprite:null,header:null};
+    visit=active;
+    if(reduced.matches||!visitorTemplate||!Element.prototype.animate){
+      active.timer=setTimeout(()=>closeAfterThanks(active),2900);
+      return;
+    }
+    const after=scroll.getBoundingClientRect().height;
+    if(Math.abs(before-after)>1) active.animations.push(scroll.animate(
+      [{height:`${before}px`},{height:`${after}px`}],{duration:235,easing:'cubic-bezier(.22,.75,.24,1)'}
+    ));
+    active.timer=setTimeout(()=>launchVisitor(active),245);
+  }
+  function launchVisitor(active) {
+    if(visit!==active||!open) return;
+    const boy=document.getElementById('boy');
+    const header=document.querySelector('.bench-head');
+    const art=boy?.getBoundingClientRect();
+    const card=thanks.getBoundingClientRect();
+    const homeVisible=!!art&&art.bottom>0&&art.top<innerHeight&&art.width>0;
+    const target={x:card.left+5,y:card.top+card.height/2-25};
+    const home=homeVisible ? {x:art.left+art.width/2-20,y:art.bottom-42}
+      : {x:target.x-17,y:target.y-19};
+    const sprite=visitorTemplate.content.firstElementChild.cloneNode(true);
+    active.sprite=sprite;
+    active.header=header;
+    header?.setAttribute('data-contact-visit','');
+    document.body.append(sprite);
+    const distance=Math.hypot(home.x-target.x,home.y-target.y);
+    const flight=homeVisible?Math.min(640,Math.max(410,distance*.85)):320;
+    const hold=1550, total=flight*2+hold;
+    const a=flight/total, b=(flight+hold)/total;
+    const pose=(p,r=0,s=1)=>`translate(${p.x}px,${p.y}px) rotate(${r}deg) scale(${s})`;
+    const via={x:mix(home.x,target.x,.68)-12,y:mix(home.y,target.y,.52)};
+    const travel=sprite.animate([
+      {transform:pose(home,0,.9),opacity:homeVisible?1:0,offset:0,easing:'ease-out'},
+      {transform:pose(via,-9,.98),opacity:1,offset:a*.57,easing:'ease-in-out'},
+      {transform:pose(target,0,1),opacity:1,offset:a,easing:'ease-in-out'},
+      {transform:pose({x:target.x,y:target.y-2},3,1),opacity:1,offset:a+.085,easing:'ease-in-out'},
+      {transform:pose(target,0,1),opacity:1,offset:b,easing:'ease-in'},
+      {transform:pose(via,8,.95),opacity:1,offset:b+(1-b)*.52,easing:'ease-out'},
+      {transform:pose(home,0,.9),opacity:homeVisible?1:0,offset:1},
+    ],{duration:total,fill:'both'});
+    active.animations.push(travel);
+    travel.finished.then(()=>closeAfterThanks(active),()=>{});
+  }
+
   toggle.addEventListener('click',event=>setOpen(!open,event.detail===0));
   close.addEventListener('click',()=>setOpen(false,true));
   document.addEventListener('pointerdown',event=>{
@@ -103,8 +192,8 @@
     setOpen(false,true);
   });
   if(typeof ResizeObserver==='function') new ResizeObserver(panelOutline).observe(panel);
-  addEventListener('resize',()=>{finish();panelOutline();});
-  reduced.addEventListener('change',finish);
+  addEventListener('resize',()=>{finish();panelOutline();if(visit&&open) closeAfterThanks(visit);});
+  reduced.addEventListener('change',()=>{finish();if(visit&&open) closeAfterThanks(visit);});
 
   form.addEventListener('input',()=>{
     message.setCustomValidity('');
@@ -150,9 +239,12 @@
           : 'I couldn’t send your message. Try again, or email hello@hccoelho.com.';
         return;
       }
+      const receipt=await response.json().catch(()=>null);
+      if(receipt?.ok!==true) throw new Error('Missing submission receipt');
       form.reset();
       count.textContent='';
-      status.textContent='Message sent. Thanks for saying hi!';
+      status.textContent='';
+      completeDelivery();
     } catch {
       status.textContent='I couldn’t send your message. Try again, or email hello@hccoelho.com.';
     } finally {
