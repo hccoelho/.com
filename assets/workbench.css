@@ -29,6 +29,7 @@
 .bench-head h1 {
   position:absolute;
   z-index:1;
+  pointer-events:none;
   bottom:24px;
   font-size:1.095rem;
   font-weight:590;
@@ -67,23 +68,22 @@
   position:absolute; width:1px; height:1px; padding:0; margin:-1px;
   overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;
 }
+@font-face {
+  font-family: "Caveat Intro";
+  src: url("caveat-intro.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 .bench-intro { margin-top:1.1rem; padding-bottom:2.05rem; }
 .bench-intro .bench-lede {
   max-width:33rem;
-  font:400 clamp(1.04rem,2vw,1.17rem)/1.55 var(--serif);
-  letter-spacing:-.012em;
+  font:400 clamp(1.4rem,2.6vw,1.64rem)/1.13 "Caveat Intro", ui-serif, Georgia, serif;
   color:var(--muted);
+  text-wrap:wrap;
 }
-.intro-ink-word {
-  display:inline-block;
-  height:1.32em;
-  vertical-align:-.37em;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:.77;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
+.intro-word { display:inline-block; white-space:nowrap; }
+.sketch-stage { cursor:pointer; }
 .bench-intro p + p { margin-top:1rem; color:var(--muted); }
 .bench-kicker {
   color:var(--soft);

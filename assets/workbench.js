@@ -11,6 +11,11 @@
   const T=13.8;
   let span=0, origin=0, scale=1, begin=null, frame=0, wait=0, hover=0, current=0;
   let playing=false, seen=false, visible=true, hoverNear=false;
+  let low=0, high=0, boyX=null, direction=1, travel=null, lastClick=null;
+
+  function seat() {
+    attr("sketch-boy","transform","translate("+num((boyX-origin)/scale)+" 0) scale("+direction+" 1)");
+  }
 
   function geometry() {
     const rect=stage.getBoundingClientRect();
@@ -19,7 +24,11 @@
     origin=Math.max(name+13,Math.min(span*.74,span-110));
     scale=clamp((span-origin-8)/102,.32,1);
     $("sketch-world").setAttribute("transform","translate("+num(origin)+" 60) scale("+num(scale)+")");
-    if(begin===null) draw(current);
+    low=Math.min(span-7, name+8);
+    high=Math.max(low,span-7);
+    boyX=playing||boyX===null?origin:clamp(boyX,low,high);
+    seat();
+    if(!travel&&begin===null) draw(current);
   }
   function attr(id,k,v){$(id).setAttribute(k,typeof v==="number"?num(v):v);}
   function alpha(id,x){attr(id,"opacity",clamp(x));}
@@ -99,10 +108,12 @@
   }
   function still(){draw(9.51);}
   function stop(){
-    clearTimeout(wait);clearTimeout(hover);cancelAnimationFrame(frame);begin=null;playing=false;
+    clearTimeout(wait);clearTimeout(hover);cancelAnimationFrame(frame);begin=null;playing=false;travel=null;
   }
   function rest(){
-    stop();draw(0);stage.toggleAttribute("data-idle",true);
+    stop();draw(0);seat();
+    alpha("sketch-boy",1);alpha("sketch-travel",0);
+    stage.toggleAttribute("data-idle",true);
   }
   function tick(now){
     if(document.hidden||!visible||motion.matches){rest();return;}
@@ -113,7 +124,9 @@
     frame=requestAnimationFrame(tick);
   }
   function play(clicked=false){
-    if(playing||!visible||document.hidden)return;
+    if(playing||travel||!visible||document.hidden)return;
+    if(!clicked&&Math.abs(boyX-origin)>1)return;
+    boyX=origin;direction=1;seat();
     if(!clicked&&seen)return;
     if(motion.matches){
       if(clicked){stage.toggleAttribute("data-idle",false);still();}
@@ -128,11 +141,61 @@
     clearTimeout(wait);
     if(!seen&&visible&&!document.hidden&&!motion.matches)wait=setTimeout(()=>play(),11200);
   }
-  stage.addEventListener("click",()=>play(true));
+  function walkTo(raw,run) {
+    if(!visible||document.hidden)return;
+    const to=clamp(raw,low,high);
+    const prior=travel;
+    rest();
+    const distance=Math.abs(to-boyX);
+    const stumble=run&&(raw<low||raw>high)&&distance>3;
+    if(motion.matches||distance<2){
+      boyX=to;seat();
+      return;
+    }
+    direction=Math.sign(to-boyX);
+    const speed=run?205:79;
+    travel={from:boyX,to,duration:Math.max(run?225:325,distance/speed*1000+130),run,stumble,start:null,alreadyMoving:!!prior};
+    stage.toggleAttribute("data-idle",false);
+    frame=requestAnimationFrame(travelTick);
+  }
+  function travelTick(now) {
+    const trip=travel;
+    if(!trip||document.hidden||!visible||motion.matches){rest();return;}
+    trip.start??=now;
+    const age=now-trip.start;
+    const p=clamp(age/trip.duration);
+    const eased=.76*p+.24*smooth(p);
+    boyX=clamp(lerp(trip.from,trip.to,eased),low,high);
+    seat();
+    const wobble=trip.stumble?clamp((age-trip.duration)/280):0;
+    const rock=Math.sin(2*Math.PI*wobble)*16*(1-wobble);
+    const step=age/(trip.run?390:640)*2*Math.PI;
+    const taper=(1-ease(p,.82,1))*(trip.alreadyMoving?1:ease(age,0,115));
+    const stride=Math.sin(step)*(trip.run?39:28)*taper;
+    const bounce=(trip.run?1.65:.85)*Math.abs(Math.sin(step))*taper;
+    const stand=(trip.alreadyMoving?1:ease(age,0,120))*(1-ease(age,trip.duration+(trip.stumble?180:-110),trip.duration+(trip.stumble?350:50)));
+    attr("sketch-travel","transform","translate("+num(boyX)+" "+num(60-bounce)+") scale("+num(direction*scale)+" "+num(scale)+")");
+    attr("travel-pose","transform","rotate("+num((trip.run?12:4)*taper+rock)+" 0 0)");
+    attr("travel-leg-front","transform","rotate("+num(stride)+" -1 -7)");
+    attr("travel-leg-back","transform","rotate("+num(-stride)+" 1 -7)");
+    attr("travel-arm-front","transform","rotate("+num(-stride*.73)+" -1 -13)");
+    attr("travel-arm-back","transform","rotate("+num(stride*.73)+" 0 -13)");
+    alpha("sketch-boy",1-stand);alpha("sketch-travel",stand);
+    if(age>=trip.duration+(trip.stumble?350:60)){rest();return;}
+    frame=requestAnimationFrame(travelTick);
+  }
+  stage.addEventListener("click",event=>{
+    if(event.detail===0){lastClick=null;rest();play(true);return;}
+    const x=event.clientX-stage.getBoundingClientRect().left;
+    const run=event.detail===2||!!(lastClick&&event.timeStamp-lastClick.time<=315&&Math.abs(x-lastClick.x)<30);
+    lastClick=run?null:{x,time:event.timeStamp};
+    walkTo(x,run);
+  });
+  stage.addEventListener("dblclick",event=>event.preventDefault());
   stage.addEventListener("pointermove",event=>{
     if(event.pointerType!=="mouse"&&event.pointerType!=="pen")return;
     const bounds=stage.getBoundingClientRect();
-    const near=Math.abs(event.clientX-bounds.left-origin)<29&&event.clientY-bounds.top>27;
+    const near=Math.abs(event.clientX-bounds.left-boyX)<29&&event.clientY-bounds.top>27;
     if(near===hoverNear)return;
     hoverNear=near;
     clearTimeout(hover);
