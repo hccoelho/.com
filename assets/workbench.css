@@ -80,10 +80,10 @@
   vertical-align:-.37em;
   fill:none;
   stroke:currentColor;
+  stroke-width:.77;
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-.intro-ink-word path { stroke-dasharray:1 1; }
 .bench-intro p + p { margin-top:1rem; color:var(--muted); }
 .bench-kicker {
   color:var(--soft);
@@ -142,6 +142,11 @@
 }
 .bench-social:hover span { text-decoration:underline; text-underline-offset:.22em; }
 .bench-social svg { flex:none; width:.79rem; height:.79rem; }
+.bench-location {
+  display:inline-flex; align-items:center; gap:.36rem; margin:0 0 0 auto;
+  min-height:1.5rem; font-size:.77rem; white-space:nowrap;
+}
+.bench-location svg { flex:none; width:1.16rem; height:.75rem; }
 @media(max-width:32rem) {
   .workbench { width:calc(100% - 2.5rem); }
   .bench-intro { padding-bottom:1.75rem; }
@@ -149,4 +154,5 @@
   .bench-stories article { grid-template-columns:1fr; gap:.27rem; }
   .bench-company { padding-top:0; }
   .bench-logo { height:1.08rem; }
+  .bench-location { flex-basis:100%; margin-inline-start:0; }
 }
