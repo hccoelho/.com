@@ -114,8 +114,10 @@
     visit=null;
     for(const animation of active.animations) animation.cancel();
     clearTimeout(active.timer);
+    cancelAnimationFrame(active.frame);
+    thanks.removeAttribute('data-visitor-pending');
     active.sprite?.remove();
-    active.header?.removeAttribute('data-contact-visit');
+    active.header?.dispatchEvent(new CustomEvent('contact:pose',{detail:{phase:'reset'}}));
   }
   function closeAfterThanks(active) {
     if(visit!==active||!open) return;
@@ -135,7 +137,7 @@
     title.id='contact-thanks-title';
     panel.setAttribute('aria-labelledby',title.id);
     if(focused) title.focus({preventScroll:true});
-    const active={animations:[],timer:0,sprite:null,header:null};
+    const active={animations:[],timer:0,frame:0,sprite:null,header:null};
     visit=active;
     if(reduced.matches||!visitorTemplate||!Element.prototype.animate){
       active.timer=setTimeout(()=>closeAfterThanks(active),2900);
@@ -145,40 +147,69 @@
     if(Math.abs(before-after)>1) active.animations.push(scroll.animate(
       [{height:`${before}px`},{height:`${after}px`}],{duration:235,easing:'cubic-bezier(.22,.75,.24,1)'}
     ));
-    active.timer=setTimeout(()=>launchVisitor(active),245);
+    thanks.setAttribute('data-visitor-pending','');
+    active.timer=setTimeout(()=>launchVisitor(active),240);
   }
   function launchVisitor(active) {
     if(visit!==active||!open) return;
-    const boy=document.getElementById('boy');
     const header=document.querySelector('.bench-head');
-    const art=boy?.getBoundingClientRect();
-    const card=thanks.getBoundingClientRect();
-    const homeVisible=!!art&&art.bottom>0&&art.top<innerHeight&&art.width>0;
-    const target={x:card.left+5,y:card.top+card.height/2-25};
-    const home=homeVisible ? {x:art.left+art.width/2-20,y:art.bottom-42}
-      : {x:target.x-17,y:target.y-19};
+    const boy=document.getElementById('boy');
     const sprite=visitorTemplate.content.firstElementChild.cloneNode(true);
-    active.sprite=sprite;
-    active.header=header;
-    header?.setAttribute('data-contact-visit','');
-    document.body.append(sprite);
-    const distance=Math.hypot(home.x-target.x,home.y-target.y);
-    const flight=homeVisible?Math.min(640,Math.max(410,distance*.85)):320;
-    const hold=1550, total=flight*2+hold;
-    const a=flight/total, b=(flight+hold)/total;
-    const pose=(p,r=0,s=1)=>`translate(${p.x}px,${p.y}px) rotate(${r}deg) scale(${s})`;
-    const via={x:mix(home.x,target.x,.68)-12,y:mix(home.y,target.y,.52)};
-    const travel=sprite.animate([
-      {transform:pose(home,0,.9),opacity:homeVisible?1:0,offset:0,easing:'ease-out'},
-      {transform:pose(via,-9,.98),opacity:1,offset:a*.57,easing:'ease-in-out'},
-      {transform:pose(target,0,1),opacity:1,offset:a,easing:'ease-in-out'},
-      {transform:pose({x:target.x,y:target.y-2},3,1),opacity:1,offset:a+.085,easing:'ease-in-out'},
-      {transform:pose(target,0,1),opacity:1,offset:b,easing:'ease-in'},
-      {transform:pose(via,8,.95),opacity:1,offset:b+(1-b)*.52,easing:'ease-out'},
-      {transform:pose(home,0,.9),opacity:homeVisible?1:0,offset:1},
-    ],{duration:total,fill:'both'});
-    active.animations.push(travel);
-    travel.finished.then(()=>closeAfterThanks(active),()=>{});
+    active.sprite=sprite; active.header=header;
+    thanks.prepend(sprite);
+    const arm=sprite.querySelector('.visitor-arm');
+    const marks=sprite.querySelector('.visitor-fine');
+    const pose=(phase,progress=0)=>header?.dispatchEvent(new CustomEvent('contact:pose',{detail:{phase,progress}}));
+    pose('begin');
+    const home=boy?.getBoundingClientRect();
+    const homeVisible=!!home&&home.bottom>0&&home.top<innerHeight;
+    const rise=homeVisible?630:0, spin=homeVisible?505:0;
+    const out=rise+spin, arrival=out+(homeVisible?110:100);
+    const appear=475, hold=1240, vanish=435, gap=105;
+    const greeting=arrival+appear, goodbye=greeting+hold;
+    const back=goodbye+vanish+gap, settle=back+spin;
+    const total=settle+rise;
+    let start;
+    const clamp=t=>Math.min(1,Math.max(0,t));
+    const smooth=t=>{const p=clamp(t);return p*p*(3-2*p);};
+    function tick(now) {
+      if(visit!==active||!open) return;
+      start??=now;
+      const t=now-start;
+      if(t<rise) pose('rise',t/rise);
+      else if(t<out) pose('spin-out',(t-rise)/spin);
+      else if(t<back) pose('away',1);
+      else if(t<settle) pose('spin-in',(t-back)/spin);
+      else if(t<total) pose('sit',(t-settle)/rise);
+      else {closeAfterThanks(active);return;}
+
+      let turn=0, alpha=0, lift=0, thumb=0;
+      if(t>=arrival&&t<greeting){
+        const p=(t-arrival)/appear;
+        turn=-360+360*smooth(p);
+        alpha=smooth(p/.55);
+        lift=-2.5*Math.sin(Math.PI*p);
+      } else if(t>=greeting&&t<goodbye) {
+        alpha=1;
+        thumb=smooth((t-greeting)/420);
+        lift=-.65*Math.sin(Math.PI*thumb);
+      } else if(t>=goodbye&&t<goodbye+vanish) {
+        const p=(t-goodbye)/vanish;
+        turn=360*smooth(p);
+        alpha=1-smooth((p-.28)/.72);
+        thumb=1-smooth(p/.6);
+        lift=-2.5*Math.sin(Math.PI*p);
+      }
+      if(t>=greeting) thanks.removeAttribute('data-visitor-pending');
+      sprite.style.opacity=String(alpha);
+      sprite.style.transform=`translateY(${lift}px) perspective(108px) rotateY(${turn}deg)`;
+      arm?.setAttribute('transform',`rotate(${48*(1-thumb)} 0 -19)`);
+      marks?.setAttribute('opacity',String(smooth((thumb-.55)/.45)));
+      // With an offscreen header the arrival is local and we never scroll the page.
+      if(!homeVisible&&t>=goodbye+vanish+gap){closeAfterThanks(active);return;}
+      active.frame=requestAnimationFrame(tick);
+    }
+    active.frame=requestAnimationFrame(tick);
   }
 
   toggle.addEventListener('click',event=>setOpen(!open,event.detail===0));
@@ -194,6 +225,7 @@
   if(typeof ResizeObserver==='function') new ResizeObserver(panelOutline).observe(panel);
   addEventListener('resize',()=>{finish();panelOutline();if(visit&&open) closeAfterThanks(visit);});
   reduced.addEventListener('change',()=>{finish();if(visit&&open) closeAfterThanks(visit);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&visit&&open){const active=visit;closeAfterThanks(active);finish();}});
 
   form.addEventListener('input',()=>{
     message.setCustomValidity('');

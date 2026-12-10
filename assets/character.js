@@ -251,9 +251,57 @@
         },uniform(155,250));
       }
     }
+    let contactPose=null;
+    header.addEventListener("contact:pose",event=>{
+      const {phase,progress=0}=event.detail;
+      if(phase==="reset"){
+        if(!contactPose) return;
+        contactPose=null;
+        delete header.dataset.contactPose;
+        boy.style.removeProperty("opacity");
+        pending=null;
+        settle(true);
+        return;
+      }
+      if(phase==="begin"){
+        clearTimeout(idle);clearTimeout(inspect);clearTimeout(relax);
+        pending=null;coming=null;pointer=null;present=false;noticedAt=0;action=null;
+        contactPose={from:state.slice(),side:Math.sign(face)||side};
+        mode="contact";
+        scene.toggleAttribute("hidden",true);
+        rope.toggleAttribute("hidden",true);
+        laugh.toggleAttribute("hidden",true);
+        rig.style.opacity="1";
+        down=0;
+        return;
+      }
+      if(!contactPose) return;
+      if(header.dataset.contactPose!==phase) header.dataset.contactPose=phase;
+      const p=cap(progress), eased=ease(p);
+      let tilt=contactPose.side, alpha=1, profile=1;
+      if(phase==="rise") {
+        state=blend(keyframe(p),contactPose.from,1-ease(cap(p/.32)));
+      } else if(phase==="spin-out"||phase==="spin-in") {
+        state=standing.slice();
+        state[1]-=.95*Math.sin(Math.PI*eased);
+        state[5]-=.95*Math.sin(Math.PI*eased);
+        tilt=contactPose.side*Math.cos(2*Math.PI*eased);
+        profile=.24+.76*Math.abs(tilt);
+        alpha=phase==="spin-out" ? 1-ease(cap((p-.62)/.38)) : ease(cap(p/.33));
+      } else if(phase==="away") {
+        alpha=0;
+      } else if(phase==="sit") {
+        state=keyframe(1-p);
+      }
+      face=contactPose.side;
+      drawing(state);eyes(profile);paint();
+      facing.setAttribute("transform","scale("+n(Math.abs(tilt)<.05?(tilt<0?-.05:.05):tilt)+" 1)");
+      boy.style.opacity=n(alpha);
+    });
     function tick(now) {
       const dt=last?Math.min(35,now-last):16;
       last=now;time+=dt;
+      if(mode==="contact"){raf=requestAnimationFrame(tick);return;}
       if(visibleInPage)attentionTime+=dt;
       else if(mode==="sit"){raf=requestAnimationFrame(tick);return;}
       if(mode==="sit"){
@@ -413,6 +461,7 @@
     }
     function pause() {
       cancelAnimationFrame(raf);clearTimeout(idle);clearTimeout(inspect);clearTimeout(relax);
+      if(contactPose){contactPose=null;delete header.dataset.contactPose;boy.style.removeProperty("opacity");}
       action=null;coming=null;pending=null;pointer=null;pointerPage=null;cue=null;cueServed=false;noticedAt=0;interest=0;acknowledge=0;glance=1;present=false;last=0;
       lane.classList.toggle("paused",document.hidden||motion.matches);
       settle();
@@ -438,7 +487,7 @@
     document.addEventListener("pointerleave",()=>{pointerPage=null;cue=null;cueServed=false;});
     header.addEventListener("click",event=>{
       const locked=["sit-down","beat","reach","unfold","hold","stow","still-prop","rope","stumble","giggle"].includes(mode);
-      if(event.button!==0||locked||performance.now()<blockedUntil)return;
+      if(event.button!==0||mode==="contact"||locked||performance.now()<blockedUntil)return;
       const r=lane.getBoundingClientRect();
       const clicked=event.clientX-r.left, hitEdge=clicked<=edge+.5;
       travel(range(clicked,true),!hitEdge,event.detail>=2,hitEdge);
