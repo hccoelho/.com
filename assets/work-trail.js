@@ -137,10 +137,11 @@
       }
     }
   }
-  function open(pin=false){
+  function open(pin=false,source='hover'){
     clearTimeout(dwell);clearTimeout(leave);
     pinned ||=pin;
     if(!panel.hidden) return;
+    window.trackEasterEgg?.('work_timeline',source);
     finishHint();
     panel.hidden=false;
     trigger.setAttribute('aria-expanded','true');
@@ -180,7 +181,7 @@
   });
   trigger.addEventListener('click',event=>{
     if(!panel.hidden&&pinned){dismiss(false);return;}
-    open(true);
+    open(true,event.detail===0?'keyboard':'click');
     if(event.detail===0) scroller.focus({preventScroll:true});
   });
   close.addEventListener('click',()=>dismiss(true));

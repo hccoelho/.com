@@ -107,14 +107,22 @@
   function reset(){clearTimeout(timer);hover=pinned=focused=false;sync();}
   button.addEventListener('pointerenter',e=>{
     if(e.pointerType!=='mouse') return;
-    timer=setTimeout(()=>{hover=true;sync();},155);
+    timer=setTimeout(()=>{
+      if(!target) window.trackEasterEgg?.('name_reveal','hover');
+      hover=true;sync();
+    },155);
   });
   button.addEventListener('pointerleave',()=>{clearTimeout(timer);hover=false;sync();});
-  button.addEventListener('focus',()=>{focused=button.matches(':focus-visible');sync();});
+  button.addEventListener('focus',()=>{
+    focused=button.matches(':focus-visible');
+    if(focused&&!target) window.trackEasterEgg?.('name_reveal','keyboard');
+    sync();
+  });
   button.addEventListener('blur',()=>{focused=false;sync();});
   button.addEventListener('click',e=>{
     e.stopPropagation();
     pinned=!pinned;
+    if(pinned) window.trackEasterEgg?.('name_reveal',e.detail===0?'keyboard':'click');
     if(!pinned){hover=false;focused=false;clearTimeout(timer);}
     sync();
   });

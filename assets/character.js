@@ -209,6 +209,7 @@
         const depth=clamp(open,58,106);
         clearTimeout(idle);
         start("rope",4500,{anchor:x,swing,depth});
+        window.trackEasterEgg?.("rope_drop","idle");
         return true;
       }
       return false;
@@ -278,6 +279,7 @@
           if(!present||mode!=="sit")return;
           nearSide=pointer.x<x-3?-1:pointer.x>x+3?1:side;
           noticedAt=performance.now();
+          window.trackEasterEgg?.("header_boy","hover");
         },uniform(155,250));
       }
     }
@@ -534,11 +536,15 @@
       }
     });
     document.addEventListener("pointerleave",()=>{pointerPage=null;cue=null;cueServed=false;});
+    let clickDiscovery;
     header.addEventListener("click",event=>{
       const locked=["sit-down","beat","reach","unfold","hold","stow","name-stow","still-prop","rope","stumble","giggle"].includes(mode);
       if(event.button!==0||mode==="contact"||locked||performance.now()<blockedUntil)return;
       const r=lane.getBoundingClientRect();
       const clicked=event.clientX-r.left, hitEdge=clicked<=edge+.5;
+      clearTimeout(clickDiscovery);
+      if(event.detail>=2) window.trackEasterEgg?.("header_boy","double_click");
+      else if(event.detail===1) clickDiscovery=setTimeout(()=>window.trackEasterEgg?.("header_boy","click"),450);
       travel(range(clicked,true),!hitEdge,event.detail>=2,hitEdge);
     });
     motion.addEventListener("change",pause);
