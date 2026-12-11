@@ -412,6 +412,7 @@
 .name-reveal[data-ink-ready] { pointer-events:auto; cursor:default; }
 .name-reveal:focus-visible { outline:1px solid var(--focus); outline-offset:4px; }
 .name-surname { display:inline-block; position:relative; }
+.name-short { display:inline-block; }
 .name-long {
   position:absolute; top:0; left:0; opacity:0; pointer-events:none;
 }
