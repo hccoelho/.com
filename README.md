@@ -35,6 +35,10 @@ Additional events count each action as it occurs:
 
 On new article links, add a fixed article slug and placement to the link and allowlist the slug in the tracking script. Do not send URLs, text, or contact fields as event properties.
 
+## Speed Insights
+
+The homepage and Writing load Vercel's deferred Speed Insights script separately from Web Analytics. On a Vercel deployment with Speed Insights enabled, check that the script returns JavaScript and that the browser posts to `/_vercel/speed-insights/vitals` after switching tabs or leaving the page. View collected data in the project's **Speed Insights** tab and select the deployment environment.
+
 ## Search, AI answers, and link previews
 
 - **Search.** Treat the homepage as the profile and `/writing/` as the index. Publish new articles as standalone HTML at `/writing/<slug>/`. Use a self-referencing canonical URL, one descriptive title, a useful description, a visible author and publish date, and matching Article structured data. Link to each piece from Writing and add its canonical URL to the sitemap. After production release, submit the sitemap in Google Search Console and use URL Inspection for new pages.
