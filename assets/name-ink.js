@@ -30,16 +30,18 @@
     render(pos);
   }
 
-  const erase=210, turn=270, hold=125, write=820;
-  const eraseEnd=erase, iconStart=eraseEnd+turn, iconEnd=iconStart+hold;
-  const turnEnd=iconEnd+turn, end=turnEnd+write;
+  const collapse=480, hold=115, unfold=820;
+  const iconEnd=collapse+hold, end=iconEnd+unfold;
+  // Both phases ease in and out, but collapse peaks early and unfolding peaks late.
+  const front=t=>{const p=cap(t);return 1-Math.pow(1-p,3)*(1+3*p);};
+  const back=t=>1-front(1-cap(t));
   function show(node,dimensions,width,opacity=1){
     node.style.opacity=String(opacity);
     const hidden=Math.max(0,dimensions.width-width);
     node.style.clipPath=hidden>.05?`inset(-2px ${hidden}px -2px 0px)`:'none';
   }
   function morph(p){
-    const f=ease(p), alpha=ease((f-.63)/.37);
+    const f=cap(p), alpha=ease((f-.63)/.37);
     const coords=letter.map((v,i)=>(v+(axis[i]-v)*f).toFixed(2));
     bridge.setAttribute('d','M'+coords.slice(0,2).join(' ')+' C'+[2,8,14,20].map(i=>coords.slice(i,i+6).join(' ')).join(' C'));
     bridge.style.strokeWidth=String(.91+.77*f);
@@ -52,28 +54,22 @@
     shortText.style.opacity=longText.style.opacity='0';
     svg.style.opacity='0';
     bridge.style.opacity=mark.style.opacity='0';
-    if(t<=eraseEnd){
-      const p=cap(t/erase);
-      const fast=1-(1-p)*(1-p);
-      show(shortText,short,short.width+(short.c-short.width)*fast);
-    }else if(t<iconStart){
-      const p=cap((t-eraseEnd)/turn);
-      const cross=ease(p/.18);
-      show(shortText,short,short.c,1-cross);
+    if(t<collapse){
+      const p=front(t/collapse);
+      const erased=cap(p/.62), bent=cap((p-.52)/.48);
+      const cross=ease((p-.54)/.11);
+      show(shortText,short,short.width+(short.c-short.width)*erased,1-cross);
       svg.style.opacity=String(cross);
-      morph(p);
+      if(cross>0) morph(bent);
     }else if(t<=iconEnd){
       svg.style.opacity=mark.style.opacity='1';
-    }else if(t<turnEnd){
-      const p=cap((t-iconEnd)/turn);
-      const cross=ease((p-.82)/.18);
-      show(longText,long,long.c,cross);
-      svg.style.opacity=String(1-cross);
-      morph(1-p);
     }else{
-      const p=cap((t-turnEnd)/write);
-      const accelerate=.18*p+.82*p*p;
-      show(longText,long,long.c+(long.width-long.c)*accelerate);
+      const p=back((t-iconEnd)/unfold);
+      const bent=1-cap(p/.39), written=cap((p-.33)/.67);
+      const cross=ease((p-.28)/.13);
+      show(longText,long,long.c+(long.width-long.c)*written,cross);
+      svg.style.opacity=String(1-cross);
+      if(cross<1) morph(bent);
     }
   }
   let pos=0,target=0,frame=0,last=0,timer,hover=false,pinned=false,focused=false;
