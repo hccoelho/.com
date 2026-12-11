@@ -3,6 +3,7 @@
   const panel=document.getElementById('work-trail');
   if(!trigger||!panel) return;
   const work=trigger.closest('.bench-work');
+  const disclosures=work.querySelector('.work-disclosures');
   const close=panel.querySelector('.work-trail-close');
   const scroller=panel.querySelector('.work-trail-scroll');
   const track=panel.querySelector('.work-trail-track');
@@ -143,6 +144,10 @@
     finishHint();
     panel.hidden=false;
     trigger.setAttribute('aria-expanded','true');
+    trigger.tabIndex=-1;
+    if(trigger===document.activeElement||disclosures?.contains(document.activeElement))
+      scroller.focus({preventScroll:true});
+    if(disclosures) disclosures.inert=true;
     scroller.scrollTop=0;
     if(!motion.matches){
       path.style.strokeDashoffset='1';
@@ -156,6 +161,8 @@
     if(panel.hidden) return;
     panel.hidden=true;
     trigger.setAttribute('aria-expanded','false');
+    trigger.removeAttribute('tabindex');
+    if(disclosures) disclosures.inert=false;
     pinned=false;
     scheduleHint();
     if(focus) trigger.focus({preventScroll:true});
