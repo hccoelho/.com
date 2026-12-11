@@ -22,7 +22,7 @@
     const folding=[-3.7,-3.4, -5.6,-14.1, -3.7,-17.9,12, 1.5,-3.5, 3.1,-.98, -.2,-3.3, 1.1,-1.22, -3.17,-9.28, 4.65,-6.0];
     const hanging=[.45,-9.1, -1.13,-18.75, 1.22,-21.52,-7, 3.6,-4.2, 4.55,.25, .65,-4.7, -1.02,-.46, 1.54,-21.0, 4.82,-27.6];
     const climb=[[0,seated],[.22,shift],[.50,tuck],[.73,crouch],[1,standing]];
-    let width=0,edge=0,x=0,face=1,side=1,mode="sit",state=seated, time=0, down=0;
+    let width=0,edge=0,shortEdge=0,laneLeft=0,nameRight=null,x=0,face=1,side=1,mode="sit",state=seated, time=0, down=0;
     // Context changes request a beat. They never replace an animation already playing.
     const dwell=1500, recovery=2700, ropeAt=uniform(67000,83000);
     let blockedUntil=0, cue=null, cueSince=0, cueServed=false, pointerPage=null, pointerAt=0, eggDone=false, visibleInPage=true, attentionTime=0;
@@ -34,6 +34,35 @@
       return [Math.max(edge,Math.min(width-36,Math.max(width*.41,128))),Math.max(edge,width-23)];
     }
     function range(v,manual) { const [a,b]=boundaries(manual); return clamp(v,a,b); }
+    function shortRange(v) { return clamp(v,shortEdge,Math.max(shortEdge,width-12)); }
+    function nameBoundary() {
+      return nameRight===null ? shortEdge : shortRange(nameRight-laneLeft+20);
+    }
+    function clearName() {
+      if(nameRight===null) return;
+      const goal=pending??coming;
+      if(x>=edge-.05&&!((mode==="rise"||mode==="pivot"||mode==="walk"||mode==="brake")&&goal&&goal.to<edge)) return;
+      if(motion.matches){travel(edge,false);return;}
+      if(mode==="name-stow"){
+        pending={to:edge,show:false};
+        return;
+      }
+      if(["reach","unfold","hold","stow"].includes(mode)){
+        const part=pieces[propIndex];
+        pending={to:edge,show:false};
+        start("name-stow",440,{from:state.slice(),body:Number(part.actor.style.opacity),item:Number(part.object.style.opacity),
+          lift:part.object.transform.baseVal.getItem(0).matrix.f});
+        return;
+      }
+      if(mode==="beat"){pending={to:edge,show:false};settle();return;}
+      travel(edge,false);
+    }
+    header.addEventListener("name:reserve",event=>{
+      nameRight=event.detail.right;
+      edge=nameBoundary();
+      clearName();
+      event.detail.isClear=()=>x>=edge-.05;
+    });
     function paint() {
       boy.setAttribute("transform","translate("+n(x)+" "+n(60+down)+")");
       const shownFace=Math.abs(face)>.39?face:(face<0?-.39:.39);
@@ -197,7 +226,8 @@
       rig.style.opacity="1";
       face=side;
       state=seated;eyes(1);
-      if (pending) {const request=pending;pending=null;travel(request.to,request.show,request.running,request.hitEdge);return;}
+      if (pending) {const request=pending;pending=null;travel(range(request.to,true),request.show,request.running,request.hitEdge);return;}
+      if(nameRight!==null&&x<edge-.05){clearName();return;}
       if (!motion.matches) proximity();
       schedule(); drawing(state); paint();
     }
@@ -222,14 +252,14 @@
         return;
       }
       coming={to,show,running,hitEdge};
-      if(Math.abs(to-x)<5){ if(show) cameo(); else settle(); return; }
+      if(Math.abs(to-x)<(x<edge-.05?.05:5)){ if(show) cameo(); else settle(); return; }
       start("rise",running?570:755,{from:state.slice(),turn:Math.abs(face)<.25?side:Math.sign(face)});
     }
     function beginWalk() {
       if (pending) { coming=pending; pending=null; }
       const end=range(coming.to,true), d=Math.abs(end-x);
       const dir=end>=x?1:-1;
-      if(d<4){ start("sit-down",680); return; }
+      if(d<(x<edge-.05?.05:4)){ start("sit-down",680); return; }
       if(side!==dir){start("pivot",300,{from:side,to:dir});return;}
       const running=coming.running, bump=running&&coming.hitEdge&&side<0&&d>8;
       start("walk",Math.max(380,290+d/(running?68:27)*1000),{from:x,end,d,running,bump});
@@ -361,14 +391,14 @@
             if(t===1){
               x=action.end;
               if(pending){coming=pending;pending=null;beginWalk();}
-              else if(action.bump) start("stumble",510,{from:state.slice()});
+              else if(action.bump) start("stumble",510,{from:state.slice(),edge:action.end});
               else start("sit-down",690);
             }
             break;
           }
           case "stumble":
             // Plant a foot and put a hand out, then rock back from the edge.
-            x=range(edge+2.8*ease(cap((t-.29)/.71)),true);
+            x=shortRange(action.edge+2.8*ease(cap((t-.29)/.71)));
             state=t<.35?blend(action.from,brace,ease(t/.35)):
               t<.77?blend(brace,recoil,ease((t-.35)/.42)):
               blend(recoil,chuckle,ease((t-.77)/.23));
@@ -389,7 +419,7 @@
             break;
           }
           case "brake":
-            x=range(action.x+action.distance*(1-(1-t)*(1-t)),true);
+            x=shortRange(action.x+action.distance*(1-(1-t)*(1-t)));
             state=blend(action.from,standing,ease(t));
             if(t===1)beginWalk();
             break;
@@ -432,18 +462,25 @@
             if(t===1) settle(true);
             break;
           }
+          case "name-stow": {
+            const p=ease(t);
+            state=blend(action.from,seated,p);
+            showPieces(action.body*(1-p),action.item*(1-p),action.lift+3.4*p);
+            if(t===1) settle();
+            break;
+          }
           case "rope": {
             const grip=ease(cap(t/.12));
             const lower=ease(cap((t-.10)/.28));
             const climbBack=ease(cap((t-.68)/.25));
             down=action.depth*(lower-climbBack);
             const sway=(action.swing+2.3*Math.sin(t*Math.PI*8))*Math.sin(Math.PI*cap((t-.1)/.82));
-            x=range(action.anchor+sway,true);
+            x=shortRange(action.anchor+sway);
             state=blend(seated,hanging,grip*(1-ease(cap((t-.88)/.12))));
             const hand=x+face*state[17], handY=60+down+state[18];
             rope.setAttribute("d","M"+n(action.anchor+face*4.8)+" 59.5 Q"+n(mix(action.anchor,hand,.40))+" "+n(mix(60,handY,.52))+" "+n(hand)+" "+n(handY));
             rope.toggleAttribute("hidden",down<29);
-            if(t===1){x=range(action.anchor,true);settle(true);}
+            if(t===1){x=shortRange(action.anchor);settle(true);}
             break;
           }
         }
@@ -456,16 +493,19 @@
       width=laneBox.width;
       visibleInPage=laneBox.bottom>=0&&laneBox.top<=innerHeight;
       if(!width) return;
-      edge=clamp(title.getBoundingClientRect().right-laneBox.left+13,11,Math.max(11,width-12));
+      laneLeft=laneBox.left;
+      shortEdge=clamp(title.getBoundingClientRect().right-laneLeft+13,11,Math.max(11,width-12));
+      edge=nameBoundary();
       if(!old)x=range(width-43,false);
       else if(Math.abs(width-old)>.5||Math.abs(edge-oldEdge)>.5) {
-        x=range(x+(width-old),true);
+        x=shortRange(x+(width-old));
         if(mode==="walk"||mode==="brake"||mode==="pivot"||mode==="rise"){
           const goal=coming;
           pending=null;settle();
-          if(goal)travel(goal.hitEdge?edge:range(goal.to,true),goal.show,goal.running,goal.hitEdge);
+          if(goal&&mode==="sit")travel(goal.hitEdge?edge:range(goal.to,true),goal.show,goal.running,goal.hitEdge);
         }
       }
+      if(motion.matches||mode==="sit") clearName();
       paint();
     }
     function pause() {
@@ -495,7 +535,7 @@
     });
     document.addEventListener("pointerleave",()=>{pointerPage=null;cue=null;cueServed=false;});
     header.addEventListener("click",event=>{
-      const locked=["sit-down","beat","reach","unfold","hold","stow","still-prop","rope","stumble","giggle"].includes(mode);
+      const locked=["sit-down","beat","reach","unfold","hold","stow","name-stow","still-prop","rope","stumble","giggle"].includes(mode);
       if(event.button!==0||mode==="contact"||locked||performance.now()<blockedUntil)return;
       const r=lane.getBoundingClientRect();
       const clicked=event.clientX-r.left, hitEdge=clicked<=edge+.5;

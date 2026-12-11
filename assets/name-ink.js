@@ -27,6 +27,7 @@
       dims[i]={width:node.getBoundingClientRect().width,c:range.getBoundingClientRect().width};
     }
     if(dims[0].c>0) svg.style.width=`${16*dims[0].c/8.9}px`;
+    if(target===end||pos>iconEnd) reserveName(true);
     render(pos);
   }
 
@@ -73,16 +74,30 @@
     }
   }
   let pos=0,target=0,frame=0,last=0,timer,hover=false,pinned=false,focused=false;
+  let reservedRight=null, laneIsClear=()=>true;
+  function reserveName(active){
+    const right=active?longText.getBoundingClientRect().right:null;
+    if(right===reservedRight) return;
+    reservedRight=right;
+    const detail={right};
+    button.dispatchEvent(new CustomEvent('name:reserve',{bubbles:true,detail}));
+    laneIsClear=detail.isClear??(()=>true);
+  }
   function tick(now){
     const dt=last?Math.min(36,now-last):16;
     last=now;
-    pos+=Math.sign(target-pos)*Math.min(Math.abs(target-pos),dt);
+    const next=pos+Math.sign(target-pos)*Math.min(Math.abs(target-pos),dt);
+    // If he is still getting up, let the ink rest on the mark before writing.
+    pos=target===end&&pos<=iconEnd&&!laneIsClear()?Math.min(next,iconEnd):next;
+    if(target===0&&pos<=iconEnd) reserveName(false);
     render(pos);
     if(pos!==target)frame=requestAnimationFrame(tick);
     else {frame=0;last=0;}
   }
   function sync(){
     target=hover||pinned||focused?end:0;
+    if(target===end) reserveName(true);
+    else if(pos<=iconEnd||motion.matches) reserveName(false);
     button.setAttribute('aria-expanded',String(target===end));
     button.setAttribute('aria-label',target===end?'Henrique Carvalho Coelho':'Henrique Coelho');
     if(motion.matches){
