@@ -23,6 +23,18 @@ In the production Vercel project, open **Analytics → Events → easter_egg** a
 
 Vercel Web Analytics must be enabled on the project. Custom events require Pro or Enterprise. In an authenticated preview, check for the event in the browser network panel. A request is not proof of a dashboard count. Verify that separately in Vercel after release.
 
+Additional events count each action as it occurs:
+
+| Event | What it measures | Properties |
+| --- | --- | --- |
+| `work_expand` | A company row opens | `company` |
+| `article_click` | A reader follows a tagged article link | `article`, `placement` (home or writing) |
+| `social_click` | A reader follows a tagged social profile link | `network` |
+| `contact_open` | Say hi opens | None |
+| `contact_sent` | The contact endpoint returns a success receipt | None |
+
+On new article links, add a fixed article slug and placement to the link and allowlist the slug in the tracking script. Do not send URLs, text, or contact fields as event properties.
+
 ## Search, AI answers, and link previews
 
 - **Search.** Treat the homepage as the profile and `/writing/` as the index. Publish new articles as standalone HTML at `/writing/<slug>/`. Use a self-referencing canonical URL, one descriptive title, a useful description, a visible author and publish date, and matching Article structured data. Link to each piece from Writing and add its canonical URL to the sitemap. After production release, submit the sitemap in Google Search Console and use URL Inspection for new pages.

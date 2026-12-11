@@ -62,6 +62,7 @@
     const from=motion?.current ?? (open ? shape(panel,19,12) : shape(toggle,17,8));
     if(motion) { motion.focus=false; finish(); }
     open=next;
+    if(open) window.trackContact?.('open');
     if(!open) clearVisit();
     toggle.setAttribute('aria-expanded',String(open));
     if(open) { panel.hidden=false; panelOutline(); }
@@ -282,6 +283,7 @@
       }
       const receipt=await response.json().catch(()=>null);
       if(receipt?.ok!==true) throw new Error('Missing submission receipt');
+      window.trackContact?.('sent');
       form.reset();
       count.textContent='';
       status.textContent='';
