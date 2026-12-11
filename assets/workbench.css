@@ -404,3 +404,20 @@
   .work-trail-ink path { stroke-dashoffset:0; transition:none; }
   .trail-word,.trail-dot { opacity:1; transition:none; }
 }
+
+.name-reveal {
+  display:inline; appearance:none; padding:0; border:0; margin:0;
+  background:none; color:inherit; font:inherit; letter-spacing:inherit; white-space:nowrap;
+}
+.name-reveal[data-ink-ready] { pointer-events:auto; cursor:default; }
+.name-reveal:focus-visible { outline:1px solid var(--focus); outline-offset:4px; }
+.name-surname { display:inline-block; position:relative; }
+.name-long {
+  position:absolute; top:0; left:0; opacity:0; pointer-events:none;
+}
+.name-ink {
+  position:absolute; left:0; bottom:.035em; height:.99em; overflow:visible; opacity:0;
+  fill:none; stroke:currentColor; stroke-width:.91; stroke-linecap:round; stroke-linejoin:round;
+  pointer-events:none;
+}
+.name-ink .name-brush { fill:currentColor; stroke:none; }
